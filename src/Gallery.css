@@ -1,181 +1,313 @@
-/* Container reset
-   NOTE: overflow-x: hidden ki jagah clip use kiya hai, kyunke hidden
-   scroll-container bana deta hai jo GSAP pin ko kharab kar sakta hai */
-.gallery-outer-wrapper {
-  width: 100%;
-  position: relative;
-  overflow-x: clip;
-  box-sizing: border-box;
-}
+/* ============ Section ============ */
+.g-section {
+  --g-ink: #eef3ef;
+  --g-mute: #9bb5ad;
+  --g-accent: #f0b04a;
+  --g-line: rgba(238, 243, 239, 0.16);
+  --g-gap: 20px;
 
-/* Base pinned section */
-.gallery-pin-section {
   position: relative;
   width: 100%;
-  background: #faf9f7;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  background: var(--g-bg);
+  color: var(--g-ink);
+  padding: 96px 6vw 110px;
+  box-sizing: border-box;
   overflow: hidden;
-  box-sizing: border-box;
-  padding: 60px 0;
 }
 
-/* Section Headings (sirf gallery ke andar) */
-.gallery-pin-section .section-headings {
+.g-section *,
+.g-section *::before,
+.g-section *::after {
+  box-sizing: border-box;
+}
+
+/* loader dikh raha ho to section khali na lage */
+.g-section:not(.is-ready) {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.g-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ============ Heading ============ */
+.g-head {
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 30px;
-  padding: 0 20px;
-  flex-shrink: 0;
+  max-width: 640px;
+  margin: 0 auto 56px;
+}
+
+.g-head h2 {
+  font-family: "Baloo 2", sans-serif;
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+}
+
+.g-head p {
+  font-family: "Quicksand", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--g-mute);
+  margin: 0 auto;
+  max-width: 48ch;
+}
+
+/* ============ Grid (equal size, aakhri row center mein) ============ */
+.g-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g-gap);
+}
+
+.g-card {
+  flex: 0 0 calc((100% - 3 * var(--g-gap)) / 4);
+  aspect-ratio: 3 / 4;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: zoom-in;
+  color: inherit;
+  background: #12302b;
+
+  /* fade in (ek ek karke) */
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 140ms);
+}
+
+.g-card.is-visible {
   opacity: 1;
   transform: none;
 }
 
-.gallery-pin-section .section-headings h2 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 36px;
-  color: #0c211e;
-  margin-bottom: 8px;
+.g-card:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 4px;
 }
 
-.gallery-pin-section .section-headings p {
-  font-family: "Quicksand", sans-serif;
-  color: #4a5568;
-  font-size: 15px;
-}
-
-.gallery-wrapper {
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  box-sizing: border-box;
-}
-
-.gallery-track {
-  display: flex;
-  gap: 24px;
-  padding: 10px 10vw;
-  width: max-content;
-  will-change: transform;
-}
-
-/* Desktop Cards */
-.gallery-card {
-  width: 320px;
-  height: 380px;
-  min-width: 320px;
-  border-radius: 16px;
-  overflow: hidden;
-  position: relative;
-  flex: 0 0 320px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-  background-color: #e5e7eb;
-  box-sizing: border-box;
-}
-
-/* Image card ko hamesha fully fill kare (height 0 hone ka masla na aaye) */
-.gallery-card img {
+.g-card img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
   object-fit: cover;
   display: block;
-  opacity: 1;
-  visibility: visible;
-  transition: transform 0.5s ease;
   user-select: none;
   -webkit-user-drag: none;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.gallery-card:hover img {
-  transform: scale(1.06);
+.g-card:hover img {
+  transform: scale(1.05);
 }
 
-.gallery-overlay {
+.g-card__fail {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 40%,
-    rgba(0, 0, 0, 0.75) 100%
-  );
-  display: flex;
-  align-items: flex-end;
-  padding: 20px;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.gallery-card:hover .gallery-overlay {
-  opacity: 1;
-}
-
-.gallery-overlay span {
-  color: #ffffff;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 16px;
   font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 13px;
+  color: var(--g-mute);
 }
 
-/* ---------- Mobile: 2-column grid ---------- */
-@media (max-width: 768px) {
-  .gallery-pin-section {
-    padding: 35px 16px;
+/* ============ Loader ============ */
+.g-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--g-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.g-section.is-ready .g-loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.g-loader__percent {
+  font-family: "Baloo 2", sans-serif;
+  font-size: clamp(72px, 14vw, 160px);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-loader__percent small {
+  font-size: 0.3em;
+  color: var(--g-accent);
+  margin-left: 4px;
+}
+
+.g-loader__bar {
+  width: min(320px, 70vw);
+  height: 3px;
+  background: var(--g-line);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.g-loader__bar span {
+  display: block;
+  height: 100%;
+  background: var(--g-accent);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.g-loader p {
+  margin: 0;
+  font-family: "Quicksand", sans-serif;
+  font-size: 14px;
+  color: var(--g-mute);
+}
+
+/* ============ Lightbox ============ */
+.g-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(6, 16, 14, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 8vw;
+  animation: g-fade 0.25s ease;
+  font-family: "Quicksand", sans-serif;
+}
+
+.g-lightbox figure {
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.g-lightbox img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.g-lightbox figcaption {
+  color: #eef3ef;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.g-lightbox button {
+  position: absolute;
+  background: none;
+  border: 1px solid rgba(238, 243, 239, 0.3);
+  color: #eef3ef;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.g-lightbox button:hover,
+.g-lightbox button:focus-visible {
+  background: rgba(240, 176, 74, 0.18);
+  border-color: #f0b04a;
+  outline: none;
+}
+
+.g-lightbox__close {
+  top: 20px;
+  right: 20px;
+}
+
+.g-lightbox__nav {
+  top: 50%;
+  margin-top: -23px;
+}
+
+.g-lightbox__nav--prev {
+  left: 20px;
+}
+
+.g-lightbox__nav--next {
+  right: 20px;
+}
+
+@keyframes g-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 1024px) {
+  .g-card {
+    flex-basis: calc((100% - 2 * var(--g-gap)) / 3);
+  }
+}
+
+@media (max-width: 640px) {
+  .g-section {
+    --g-gap: 12px;
+    padding: 56px 16px 64px;
   }
 
-  .gallery-pin-section .section-headings {
-    margin-bottom: 24px;
-    padding: 0;
+  .g-head {
+    margin-bottom: 32px;
   }
 
-  .gallery-pin-section .section-headings h2 {
-    font-size: 26px;
+  .g-head p {
+    font-size: 14px;
   }
 
-  .gallery-pin-section .section-headings p {
-    font-size: 13.5px;
+  .g-card {
+    flex-basis: calc((100% - var(--g-gap)) / 2);
+    border-radius: 8px;
   }
 
-  .gallery-wrapper {
-    padding: 0;
-    overflow: visible;
+  .g-lightbox {
+    padding: 8vh 16px;
   }
 
-  .gallery-track {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    padding: 0;
-    width: 100%;
-    transform: none !important;
-    box-sizing: border-box;
+  .g-lightbox__nav--prev {
+    left: 8px;
   }
 
-  .gallery-card {
-    width: 100%;
-    min-width: 0;
-    flex: none;
-    height: 210px;
-    border-radius: 14px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  .g-lightbox__nav--next {
+    right: 8px;
   }
+}
 
-  .gallery-overlay {
+@media (prefers-reduced-motion: reduce) {
+  .g-card {
     opacity: 1;
-    background: linear-gradient(
-      180deg,
-      transparent 45%,
-      rgba(0, 0, 0, 0.75) 100%
-    );
-    padding: 12px;
+    transform: none;
+    transition: none;
   }
 
-  .gallery-overlay span {
-    font-size: 13px;
+  .g-card img,
+  .g-loader {
+    transition: none;
   }
 }

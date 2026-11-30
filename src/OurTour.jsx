@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toursData, DISCOUNT_PERCENT } from "./data/toursData";
 import "./Expeditions.css";
@@ -48,7 +48,123 @@ const getPricing = (exp) => {
   };
 };
 
+/* Same reveal used on the home expeditions section.
+   Cards and the heading stay at opacity 0 until .is-visible is added. */
+function useReveal(threshold = 0.15) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+
+  return [ref, shown];
+}
+
+function TourCard({ exp, index }) {
+  const [ref, shown] = useReveal();
+  const p = getPricing(exp);
+  const onSale = p.discount > 0;
+  const delay = (index % 3) * 140;
+
+  return (
+    <div
+      ref={ref}
+      className={`exp-card ${shown ? "is-visible" : ""}`}
+      style={{ "--delay": `${delay}ms` }}
+    >
+      <Link to={`/tour/${exp.slug}`} className="exp-img-link">
+        <div className="exp-img">
+          <img src={exp.image} alt={exp.title} loading="lazy" />
+          <span className="days-badge">{exp.badge}</span>
+          {onSale && (
+            <span
+              className="sale-badge"
+              style={{
+                position: "absolute",
+                top: "12px",
+                left: "12px",
+                background: "#ff3d00",
+                color: "#fff",
+                padding: "4px 12px",
+                borderRadius: "20px",
+                fontSize: "12px",
+                fontWeight: "bold",
+                zIndex: 2,
+              }}
+            >
+              🔥 {p.discount}% OFF
+            </span>
+          )}
+        </div>
+      </Link>
+
+      <div className="exp-body">
+        <Link to={`/tour/${exp.slug}`} className="exp-title-link">
+          <h4>{exp.title}</h4>
+        </Link>
+        <div className="exp-departure">{exp.departure}</div>
+        <div className="exp-divider"></div>
+
+        <div className="exp-price-row">
+          <span className="label">Starting from</span>
+          <span className="value">
+            {onSale && (
+              <span
+                style={{
+                  textDecoration: "line-through",
+                  opacity: 0.55,
+                  fontSize: "14px",
+                  marginRight: "8px",
+                }}
+              >
+                PKR {fmt(p.solo)}
+              </span>
+            )}
+            PKR {fmt(p.newSolo)}
+          </span>
+        </div>
+
+        <div className="exp-sub">
+          <span>
+            Solo:{" "}
+            {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.solo)}</s>}{" "}
+            PKR {fmt(p.newSolo)}
+          </span>
+          <span>
+            Couple:{" "}
+            {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.couple)}</s>}{" "}
+            PKR {fmt(p.newCouple)}
+          </span>
+        </div>
+
+        <div className="exp-actions">
+          <Link to={`/tour/${exp.slug}`} className="btn-exp-book">Book Now</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function OurTour() {
+  const [headRef, headShown] = useReveal(0.3);
+
   return (
     <div className="contact-page-wrapper">
       {/* ---------- Top Page Hero Banner ---------- */}
@@ -65,90 +181,18 @@ export default function OurTour() {
       </div>
 
       <section className="expeditions" id="tours">
-        <div className="section-headings">
+        <div
+          ref={headRef}
+          className={`section-headings ${headShown ? "is-visible" : ""}`}
+        >
           <h2>Featured Expeditions</h2>
           <p>Curated itineraries designed to showcase alpine beauty. From swift weekend escapes to comprehensive highland tours.</p>
         </div>
 
         <div className="exp-grid">
-          {expeditionsData.map((exp) => {
-            const p = getPricing(exp);
-            const onSale = p.discount > 0;
-
-            return (
-              <div key={exp.id} className="exp-card">
-                <Link to={`/tour/${exp.slug}`} className="exp-img-link">
-                  <div className="exp-img">
-                    <img src={exp.image} alt={exp.title} loading="lazy" />
-                    <span className="days-badge">{exp.badge}</span>
-                    {onSale && (
-                      <span
-                        className="sale-badge"
-                        style={{
-                          position: "absolute",
-                          top: "12px",
-                          left: "12px",
-                          background: "#ff3d00",
-                          color: "#fff",
-                          padding: "4px 12px",
-                          borderRadius: "20px",
-                          fontSize: "12px",
-                          fontWeight: "bold",
-                          zIndex: 2,
-                        }}
-                      >
-                        🔥 {p.discount}% OFF
-                      </span>
-                    )}
-                  </div>
-                </Link>
-
-                <div className="exp-body">
-                  <Link to={`/tour/${exp.slug}`} className="exp-title-link">
-                    <h4>{exp.title}</h4>
-                  </Link>
-                  <div className="exp-departure">{exp.departure}</div>
-                  <div className="exp-divider"></div>
-
-                  <div className="exp-price-row">
-                    <span className="label">Starting from</span>
-                    <span className="value">
-                      {onSale && (
-                        <span
-                          style={{
-                            textDecoration: "line-through",
-                            opacity: 0.55,
-                            fontSize: "14px",
-                            marginRight: "8px",
-                          }}
-                        >
-                          PKR {fmt(p.solo)}
-                        </span>
-                      )}
-                      PKR {fmt(p.newSolo)}
-                    </span>
-                  </div>
-
-                  <div className="exp-sub">
-                    <span>
-                      Solo:{" "}
-                      {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.solo)}</s>}{" "}
-                      PKR {fmt(p.newSolo)}
-                    </span>
-                    <span>
-                      Couple:{" "}
-                      {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.couple)}</s>}{" "}
-                      PKR {fmt(p.newCouple)}
-                    </span>
-                  </div>
-
-                  <div className="exp-actions">
-                    <Link to={`/tour/${exp.slug}`} className="btn-exp-book">Book Now</Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {expeditionsData.map((exp, index) => (
+            <TourCard key={exp.id} exp={exp} index={index} />
+          ))}
         </div>
       </section>
     </div>
