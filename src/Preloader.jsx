@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import hikerImg from "./assets/hiker.png"; // logo se nikala hua asli hiker silhouette
 import "./Preloader.css";
@@ -32,12 +32,18 @@ function ridge(pts, step = 24, amp = 7, seed = 1) {
   return out.join(" ");
 }
 
+/*
+  NOTE: har pahaar ke aakhir mein 2 extra points (y = 1500) add kiye hain.
+  Is se zameen mobile par neeche tak jaati hai (HUD ke peeche), aur desktop
+  par koi farq nahi parta (wo hissa screen se bahar hota hai).
+  Original points ka order nahi badla, is liye outline bilkul pehle jaisi hai.
+*/
 const FAR = ridge(
   [[-600,700],[-600,470],[-200,430],[120,400],[240,460],[380,330],[520,440],[600,400],[700,470],
-   [1000,420],[1150,360],[1300,450],[1800,420],[1800,700]], 26, 9, 3);
-const MAIN = ridge([[380,700],[620,330],[820,170],[1020,360],[1250,700]], 22, 7, 5);
-const MID = ridge([[640,700],[940,420],[1070,500],[1250,400],[1800,430],[1800,700]], 24, 8, 9);
-const FRONT = ridge([[-600,700],[-600,500],[250,440],[420,520],[560,700]], 24, 8, 11);
+   [1000,420],[1150,360],[1300,450],[1800,420],[1800,700],[1800,1500],[-600,1500]], 26, 9, 3);
+const MAIN = ridge([[380,700],[620,330],[820,170],[1020,360],[1250,700],[1250,1500],[380,1500]], 22, 7, 5);
+const MID = ridge([[640,700],[940,420],[1070,500],[1250,400],[1800,430],[1800,700],[1800,1500],[640,1500]], 24, 8, 9);
+const FRONT = ridge([[-600,700],[-600,500],[250,440],[420,520],[560,700],[560,1500],[-600,1500]], 24, 8, 11);
 
 const STARS = Array.from({ length: 40 }, (_, i) => ({
   x: ((i * 337) % 1500) - 150,
@@ -45,6 +51,35 @@ const STARS = Array.from({ length: 40 }, (_, i) => ({
   r: 0.7 + (i % 3) * 0.5,
   d: (i % 5) * 0.6,
 }));
+
+/* ---------- Mobile composition ----------
+   Mobile par scene ko width ke hisaab se crop karte hain (VB_X..VB_X+VB_W),
+   neeche 260 unit zameen chhodte hain (counter / altitude ke liye) aur title
+   ko pahaar ki choti ke bilkul upar rakhte hain, taake sab ek hi scene lage. */
+const VB_X = 70;
+const VB_W = 840;
+const GROUND = 260;
+const HIKER_SCALE_MOBILE = 1.7;
+
+function getView() {
+  if (typeof window === "undefined" || window.innerWidth > 768) {
+    return { mobile: false, viewBox: "0 0 1200 700", titleTop: null, origin: null };
+  }
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const H = Math.max((VB_W * h) / w, 850);
+  const bottom = 700 + GROUND;
+  const y0 = bottom - H;
+  const s = Math.min(w / VB_W, h / H);
+  const peakY = h - (bottom - 178) * s; // summit screen par kahan hai
+  const peakX = ((822 - VB_X) / VB_W) * 100;
+  return {
+    mobile: true,
+    viewBox: `${VB_X} ${y0.toFixed(1)} ${VB_W} ${H.toFixed(1)}`,
+    titleTop: Math.max(56, peakY - 200),
+    origin: `${peakX.toFixed(1)}% ${((peakY / h) * 100).toFixed(1)}%`,
+  };
+}
 
 function waitForPageLoad() {
   return new Promise((resolve) => {
@@ -60,6 +95,24 @@ function Preloader({ onComplete }) {
   const counterRef = useRef(null);
   const altRef = useRef(null);
   const barRef = useRef(null);
+
+  const [view, setView] = useState(getView);
+  const lastSize = useRef({ w: 0, h: 0 });
+
+  // Resize / rotate par dobara hisaab (mobile address-bar ki chhoti tabdeeli ignore)
+  useEffect(() => {
+    lastSize.current = { w: window.innerWidth, h: window.innerHeight };
+    const onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const l = lastSize.current;
+      if (w === l.w && Math.abs(h - l.h) < 150) return;
+      lastSize.current = { w, h };
+      setView(getView());
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
@@ -78,7 +131,7 @@ function Preloader({ onComplete }) {
       const state = { p: 0 };
       const tl = gsap.timeline();
 
-      // 1) Website ka naam sab se pehle (agar kuch fail ho to bhi text CSS mein visible rehta hai)
+      // 1) Website ka naam sab se pehle
       tl.fromTo(
         ".pl-title .pl-char",
         { y: 28, opacity: 0, filter: "blur(8px)" },
@@ -140,11 +193,24 @@ function Preloader({ onComplete }) {
     };
   }, []);
 
+  const k = view.mobile ? HIKER_SCALE_MOBILE : 1;
+
   return (
-    <div className="preloader-overlay-wrapper" ref={wrapperRef}>
-      <svg className="pl-scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <div
+      className={`preloader-overlay-wrapper${view.mobile ? " is-mobile" : ""}`}
+      ref={wrapperRef}
+      style={view.mobile ? { "--pl-top": `${view.titleTop}px` } : undefined}
+    >
+      <svg
+        className="pl-scene"
+        viewBox={view.viewBox}
+        preserveAspectRatio="xMidYMax meet"
+        style={view.origin ? { transformOrigin: view.origin } : undefined}
+        aria-hidden="true"
+      >
         <defs>
-          <linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1">
+          {/* sky ab userSpaceOnUse hai, taake rect lamba karne par colours na badlein */}
+          <linearGradient id="plSky" gradientUnits="userSpaceOnUse" x1="0" y1="-700" x2="0" y2="800">
             <stop offset="0" stopColor="#030d0c" />
             <stop offset="0.45" stopColor="#0a2b26" />
             <stop offset="0.8" stopColor="#3b4a3a" />
@@ -179,7 +245,7 @@ function Preloader({ onComplete }) {
           </filter>
         </defs>
 
-        <rect x="-700" y="-700" width="2600" height="1500" fill="url(#plSky)" />
+        <rect x="-700" y="-3000" width="2600" height="3800" fill="url(#plSky)" />
         <circle cx="900" cy="300" r="420" fill="url(#plSun)" />
 
         {STARS.map((s, i) => (
@@ -200,15 +266,20 @@ function Preloader({ onComplete }) {
         <path className="pl-trail-ghost" d={TRAIL} />
         <path className="pl-trail" d={TRAIL} ref={trailRef} />
 
-        <g className="pl-flag" transform="translate(822 178)">
-          <line x1="0" y1="0" x2="0" y2="-40" />
-          <polygon points="0,-40 24,-33 0,-26" />
+        {/* Bahar wala g position/size deta hai, andar wala GSAP animate karta hai */}
+        <g transform={`translate(822 178) scale(${k})`}>
+          <g className="pl-flag">
+            <line x1="0" y1="0" x2="0" y2="-40" />
+            <polygon points="0,-40 24,-33 0,-26" />
+          </g>
         </g>
 
-        {/* Asli hiker (logo wala), feet trail par */}
+        {/* Asli hiker (logo wala), feet trail par. Mobile par thoda bara. */}
         <g ref={hikerRef} className="pl-hiker">
-          <g className="pl-walk">
-            <image href={hikerImg} x="-26" y="-74" width="52" height="79" />
+          <g transform={`scale(${k})`}>
+            <g className="pl-walk">
+              <image href={hikerImg} x="-26" y="-74" width="52" height="79" />
+            </g>
           </g>
         </g>
 

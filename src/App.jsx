@@ -42,11 +42,12 @@ function Home() {
       <Hero />
       <SplitCards />
       <Expeditions />
-      <Gallery />
+     
       <AboutSection />
+       <VideoCarousel />
       <Features />
-      <VideoCarousel />
-
+     
+ <Gallery />
     </>
   );
 }

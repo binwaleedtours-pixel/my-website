@@ -209,16 +209,66 @@
   transform: scaleX(0);
 }
 
-@media (max-width: 768px) {
-  .preloader-overlay-wrapper .pl-header {
-    top: 11vh;
-  }
-  .preloader-overlay-wrapper .pl-title {
-    letter-spacing: 0.08em;
-  }
-  .preloader-overlay-wrapper .pl-tagline {
-    letter-spacing: 0.2em;
-  }
+/* ---------- Mobile (JS se .is-mobile lagta hai, scene ke saath sync) ---------- */
+.preloader-overlay-wrapper.is-mobile .pl-header {
+  top: var(--pl-top, 22vh);
+  padding: 0 1rem;
+}
+.preloader-overlay-wrapper.is-mobile .pl-title {
+  font-size: clamp(1.3rem, 6.2vw, 2.4rem);
+  letter-spacing: 0.1em;
+  padding-left: 0.1em; /* letter-spacing ki wajah se center na khiske */
+}
+.preloader-overlay-wrapper.is-mobile .pl-tagline {
+  margin-top: 0.6rem;
+  font-size: clamp(0.58rem, 2.5vw, 0.8rem);
+  letter-spacing: 0.22em;
+  line-height: 1.6;
+}
+
+/* scene ke bare hone ki wajah se lines mobile par mote karni parti hain */
+.preloader-overlay-wrapper.is-mobile .pl-trail,
+.preloader-overlay-wrapper.is-mobile .pl-trail-ghost {
+  stroke-width: 4.5;
+}
+.preloader-overlay-wrapper.is-mobile .pl-trail-ghost {
+  stroke-dasharray: 3 14;
+}
+.preloader-overlay-wrapper.is-mobile .pl-flag line {
+  stroke-width: 3;
+}
+.preloader-overlay-wrapper.is-mobile .pl-star {
+  opacity: 0.3;
+}
+
+/* HUD: zameen wale hisse par, dono ek hi line mein */
+.preloader-overlay-wrapper.is-mobile .pl-count,
+.preloader-overlay-wrapper.is-mobile .pl-alt {
+  bottom: max(1.4rem, env(safe-area-inset-bottom));
+  align-items: flex-end;
+}
+.preloader-overlay-wrapper.is-mobile .pl-count {
+  right: 1.25rem;
+}
+.preloader-overlay-wrapper.is-mobile .pl-alt {
+  left: 1.25rem;
+  padding-bottom: 0.35rem;
+}
+.preloader-overlay-wrapper.is-mobile .pl-count-num {
+  font-size: clamp(3.4rem, 17vw, 5.5rem);
+}
+.preloader-overlay-wrapper.is-mobile .pl-count-pct {
+  font-size: 1.1rem;
+  margin-top: 0.4em;
+}
+.preloader-overlay-wrapper.is-mobile .pl-alt-label {
+  font-size: 0.68rem;
+}
+.preloader-overlay-wrapper.is-mobile .pl-alt-value {
+  font-size: 1.15rem;
+}
+.preloader-overlay-wrapper.is-mobile .pl-vignette {
+  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(2, 8, 7, 0.6) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
