@@ -1,0 +1,37 @@
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.price-old {
+  font-size: 0.76em;
+  font-weight: 500;
+  color: var(--text-muted, #5c6866);
+  white-space: nowrap;
+}
+.price-now {
+  font-weight: 700;
+  color: var(--ink, #0c211e);
+  white-space: nowrap;
+}
+.price-now small {
+  font-size: inherit;
+}
+.price-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--gold, #e6c182);
+  color: var(--green-deep, #051a17);
+  font-size: 12px;
+  font-weight: 700;
+}
+.price-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

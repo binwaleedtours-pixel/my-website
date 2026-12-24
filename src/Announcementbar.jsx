@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { discountPercent } from "./config/discount";
 import "./Announcementbar.css";
 
 // Get the next Thursday at 11:59:59 PM
@@ -33,7 +34,7 @@ function getTimeLeft() {
 
 const pad = (n) => String(n).padStart(2, "0");
 
-export default function Announcementbar() {
+function OfferBar() {
   const [isVisible, setIsVisible] = useState(true);
   const [time, setTime] = useState(getTimeLeft);
 
@@ -54,11 +55,11 @@ export default function Announcementbar() {
 
         <p className="ab-text">
           <span className="ab-long">
-            Get <strong>10% OFF</strong> on all tour packages. Book before
+            Get <strong>{discountPercent}% OFF</strong> on all tour packages. Book before
             this week's offer ends!
           </span>
           <span className="ab-short">
-            <strong>10% OFF</strong> all tours
+            <strong>{discountPercent}% OFF</strong> all tours
           </span>
         </p>
 
@@ -98,4 +99,9 @@ export default function Announcementbar() {
       </button>
     </div>
   );
+}
+
+// Shown on every page while the global discount is ON
+export default function Announcementbar() {
+  return discountPercent > 0 ? <OfferBar /> : null;
 }

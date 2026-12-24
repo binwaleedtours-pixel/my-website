@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { toursData, DISCOUNT_PERCENT } from "./data/toursData";
+import { DiscountBadge, Price } from "./Price";
 import "./Expeditions.css";
 
 import naranImg from "./tourImg/Naran.webp";
@@ -25,28 +25,6 @@ const expeditionsData = [
 
 // "18,500" / "PKR 18,500" -> 18500
 const toNumber = (str) => parseInt(String(str).replace(/[^0-9]/g, ""), 10) || 0;
-const fmt = (n) => n.toLocaleString();
-
-// Discounted prices calculate karna (detail page jaisa hi logic)
-const getPricing = (exp) => {
-  const tour = toursData.find((t) => t.slug === exp.slug);
-  const discount = tour?.discountPercent ?? DISCOUNT_PERCENT;
-  const factor = 1 - discount / 100;
-
-  const solo = toNumber(exp.solo);
-  const couple = toNumber(exp.couple);
-
-  // Couple price = 2 persons + private room surcharge (surcharge par discount nahi)
-  const surcharge = couple - solo * 2;
-
-  return {
-    discount,
-    solo,
-    couple,
-    newSolo: Math.round(solo * factor),
-    newCouple: Math.round(solo * 2 * factor) + surcharge,
-  };
-};
 
 /* Same reveal used on the home expeditions section.
    Cards and the heading stay at opacity 0 until .is-visible is added. */
@@ -79,8 +57,6 @@ function useReveal(threshold = 0.15) {
 
 function TourCard({ exp, index }) {
   const [ref, shown] = useReveal();
-  const p = getPricing(exp);
-  const onSale = p.discount > 0;
   const delay = (index % 3) * 140;
 
   return (
@@ -93,25 +69,7 @@ function TourCard({ exp, index }) {
         <div className="exp-img">
           <img src={exp.image} alt={exp.title} loading="lazy" />
           <span className="days-badge">{exp.badge}</span>
-          {onSale && (
-            <span
-              className="sale-badge"
-              style={{
-                position: "absolute",
-                top: "12px",
-                left: "12px",
-                background: "#ff3d00",
-                color: "#fff",
-                padding: "4px 12px",
-                borderRadius: "20px",
-                fontSize: "12px",
-                fontWeight: "bold",
-                zIndex: 2,
-              }}
-            >
-              🔥 {p.discount}% OFF
-            </span>
-          )}
+          <DiscountBadge className="sale-badge" />
         </div>
       </Link>
 
@@ -125,32 +83,16 @@ function TourCard({ exp, index }) {
         <div className="exp-price-row">
           <span className="label">Starting from</span>
           <span className="value">
-            {onSale && (
-              <span
-                style={{
-                  textDecoration: "line-through",
-                  opacity: 0.55,
-                  fontSize: "14px",
-                  marginRight: "8px",
-                }}
-              >
-                PKR {fmt(p.solo)}
-              </span>
-            )}
-            PKR {fmt(p.newSolo)}
+            <Price amount={toNumber(exp.solo)} />
           </span>
         </div>
 
         <div className="exp-sub">
           <span>
-            Solo:{" "}
-            {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.solo)}</s>}{" "}
-            PKR {fmt(p.newSolo)}
+            Solo: <Price amount={toNumber(exp.solo)} />
           </span>
           <span>
-            Couple:{" "}
-            {onSale && <s style={{ opacity: 0.55 }}>{fmt(p.couple)}</s>}{" "}
-            PKR {fmt(p.newCouple)}
+            Couple: <Price amount={toNumber(exp.couple)} />
           </span>
         </div>
 

@@ -65,6 +65,9 @@ function Header() {
           <NavLink to="/OurTour" className={({ isActive }) => (isActive ? "active" : "")}>
             Our Tours
           </NavLink>
+          <NavLink to="/new-year-special-swat-kalam" className={({ isActive }) => `nav-ny${isActive ? " active" : ""}`}>
+            New Year Special 2027 <span className="nav-ny-badge">New</span>
+          </NavLink>
           <NavLink to="/About" className={({ isActive }) => (isActive ? "active" : "")}>
             About Us
           </NavLink>
@@ -86,6 +89,7 @@ function Header() {
           className={`hamburger-btn ${isOpen ? "is-active" : ""}`}
           onClick={toggleMenu}
           aria-label="Toggle Menu"
+          aria-expanded={isOpen}
         >
           {isOpen ? (
             <svg viewBox="0 0 24 24" width="28" height="28" stroke="#ffffff" strokeWidth="2.5" fill="none">
@@ -110,6 +114,9 @@ function Header() {
           </NavLink>
           <NavLink to="/OurTour" className={({ isActive }) => (isActive ? "active" : "")} onClick={closeMenu}>
             Our Tours
+          </NavLink>
+          <NavLink to="/new-year-special-swat-kalam" className={({ isActive }) => `nav-ny${isActive ? " active" : ""}`} onClick={closeMenu}>
+            New Year Special 2027 <span className="nav-ny-badge">New</span>
           </NavLink>
           <NavLink to="/About" className={({ isActive }) => (isActive ? "active" : "")} onClick={closeMenu}>
             About Us

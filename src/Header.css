@@ -74,6 +74,53 @@ nav.desktop-links a.active {
   border-bottom: 2px solid var(--gold, #e6c182);
 }
 
+/* New Year campaign link */
+.nav-ny-badge {
+  background: var(--gold, #e6c182);
+  color: var(--green-deep, #051a17);
+  font-family: "Quicksand", sans-serif;
+  font-weight: 700;
+  border-radius: 20px;
+  line-height: 1;
+}
+
+nav.desktop-links .nav-ny-badge {
+  position: absolute;
+  top: -13px;
+  right: -8px;
+  padding: 3px 7px;
+  font-size: 10px;
+}
+
+nav.desktop-links a {
+  white-space: nowrap;
+}
+
+/* Underline that grows in on hover, matching the active one */
+nav.desktop-links a:not(.active)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--gold, #e6c182);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+nav.desktop-links a:not(.active):hover::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1160px) {
+  nav.desktop-links {
+    gap: 18px;
+    font-size: 14.5px;
+  }
+}
+
 /* ---------- Button Variations (Merged from index.css) ---------- */
 .btn {
   display: inline-flex;
@@ -173,7 +220,7 @@ nav.desktop-links a.active {
     width: 100vw;
     height: 100vh;
     background: var(--green-deep, #051a17);
-    padding: 90px 32px 40px;
+    padding: calc(var(--header-h, 64px) + 26px) 32px 40px; /* clears the logo, with or without the offer banner */
     box-sizing: border-box;
     transform: translateY(-100%);
     transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -204,6 +251,14 @@ nav.desktop-links a.active {
     border-bottom: none;
   }
 
+  nav.mobile-links .nav-ny-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    vertical-align: middle;
+  }
+
   .mobile-action {
     width: 100%;
   }
@@ -214,5 +269,22 @@ nav.desktop-links a.active {
   .logo-img {
     height: 56px;
     max-height: 56px;
+  }
+}
+
+/* ---------- Page change: a short cross-fade ---------- */
+.page-fade {
+  animation: page-fade 0.5s ease-out;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    animation: none;
   }
 }

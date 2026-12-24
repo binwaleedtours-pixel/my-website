@@ -1,6 +1,8 @@
 import React, { useState, useLayoutEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { toursData, DISCOUNT_PERCENT } from "./data/toursData";
+import { toursData } from "./data/toursData";
+import { discountPercent, finalPrice } from "./config/discount";
+import { DiscountBadge, Price } from "./Price";
 import "./TourDetailPage.css";
 
 // Yahan apni Banner.png file ko import karein
@@ -95,22 +97,16 @@ function TourDetailPage() {
   // ---------- Price Calculation (with Discount) ----------
   const unitPrice = getNumericPrice(tour.price);
 
-  // 🎁 Discount: tour ka apna discount ho to wo, warna global
-  const discountPercent = tour.discountPercent ?? DISCOUNT_PERCENT;
-  const discountedUnitPrice = Math.round(
-    unitPrice * (1 - discountPercent / 100)
-  );
-
   const minPersons = formData.roomType === "Couple (Private Room)" ? 2 : 1;
   const persons = Math.max(Number(formData.persons) || 0, minPersons);
-  const basePrice = discountedUnitPrice * persons;
 
   const coupleRate = tour.coupleSurcharge ?? 5000; // tour mein na ho to default 5000
   const coupleSurcharge =
     formData.roomType === "Couple (Private Room)" ? coupleRate : 0;
 
-  const totalPrice = basePrice + coupleSurcharge;
+  // Discount src/config/siteConfig.js se ON / OFF hota hai
   const originalTotal = unitPrice * persons + coupleSurcharge;
+  const totalPrice = finalPrice(originalTotal);
   const savedAmount = originalTotal - totalPrice;
 
   const handleChange = (e) => {
@@ -155,8 +151,8 @@ function TourDetailPage() {
       `📅 *Travel Date:* ${encodeURIComponent(formData.travelDate)}%0A` +
       `👥 *Persons:* ${persons} Person(s)%0A` +
       `🛌 *Stay Type:* ${encodeURIComponent(formData.roomType)}%0A` +
-      (discountPercent > 0
-        ? `🎁 *Discount:* ${discountPercent}% OFF (Saved PKR ${savedAmount.toLocaleString()})%0A`
+      (savedAmount > 0
+        ? `🎁 *Discount:* ${discountPercent}%25 OFF (Saved PKR ${savedAmount.toLocaleString()})%0A`
         : "") +
       `💵 *Total Price:* PKR ${totalPrice.toLocaleString()}%0A%0A` +
       `Please confirm availability!`;
@@ -354,35 +350,9 @@ function TourDetailPage() {
           <div className="booking-card">
             <div className="price-header">
               <span className="price-label">Starting From</span>
-              {discountPercent > 0 && (
-                <span
-                  style={{
-                    background: "#ff3d00",
-                    color: "#fff",
-                    padding: "3px 10px",
-                    borderRadius: "20px",
-                    fontSize: "12px",
-                    fontWeight: "bold",
-                    marginLeft: "8px",
-                  }}
-                >
-                  🔥 {discountPercent}% OFF
-                </span>
-              )}
+              <DiscountBadge />
               <h3 className="price-val">
-                {discountPercent > 0 && (
-                  <span
-                    style={{
-                      textDecoration: "line-through",
-                      opacity: 0.55,
-                      fontSize: "16px",
-                      marginRight: "8px",
-                    }}
-                  >
-                    {tour.price}
-                  </span>
-                )}
-                PKR {discountedUnitPrice.toLocaleString()} <span>/ person</span>
+                <Price amount={unitPrice} /> <span>/ person</span>
               </h3>
             </div>
 
@@ -478,8 +448,10 @@ function TourDetailPage() {
 
                 <div className="calculated-price-box">
                   <span>Total Calculated Price:</span>
-                  <h4>PKR {totalPrice.toLocaleString()}</h4>
-                  {discountPercent > 0 && (
+                  <h4>
+                    <Price amount={originalTotal} />
+                  </h4>
+                  {savedAmount > 0 && (
                     <small
                       style={{
                         color: "#00c853",

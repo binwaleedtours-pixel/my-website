@@ -231,7 +231,8 @@ top: calc(var(--header-h, 100px) + 16px);
   margin: 2px 0 0;
 }
 
-.price-val span {
+.price-val > span:last-child {
+  white-space: nowrap;
   font-size: 14px;
   color: #71807d;
 }

@@ -194,23 +194,12 @@
   top: 12px;
   left: 12px;
   z-index: 2;
-  background: #ff3d00;
-  color: #fff;
+  background: var(--gold, #e6c182);
+  color: var(--green-deep, #051a17);
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: bold;
-  animation: salePulse 2s ease-in-out infinite;
-}
-
-@keyframes salePulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 61, 0, 0.55);
-  }
-  50% {
-    box-shadow: 0 0 0 9px rgba(255, 61, 0, 0);
-  }
 }
 
 /* ---------- Body ---------- */
@@ -278,14 +267,6 @@
   color: var(--ink, #0c211e);
 }
 
-.old-price {
-  text-decoration: line-through;
-  opacity: 0.55;
-  font-size: 14px;
-  margin-right: 8px;
-  font-weight: 500;
-}
-
 .exp-sub {
   display: flex;
   justify-content: space-between;
@@ -293,8 +274,17 @@
   color: var(--text-muted-2, #8a9491);
   margin-bottom: 16px;
 }
-.exp-sub s {
-  opacity: 0.55;
+/* Discount ON: two prices each, so Solo and Couple get a line of their own */
+.exp-sub:has(.on-sale) {
+  flex-direction: column;
+  gap: 4px;
+}
+.exp-sub:has(.on-sale) > span {
+  display: flex;
+  justify-content: space-between;
+}
+.exp-sub .price-old {
+  font-size: inherit;
 }
 
 .exp-img-link,

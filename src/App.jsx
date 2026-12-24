@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -25,6 +25,12 @@ import OurTour from "./OurTour";
 // GSAP Preloader Component
 import Preloader from "./Preloader";
 gsap.registerPlugin(ScrollTrigger);
+
+// New Year 2027 campaign page: loaded only when someone opens it
+const NewYearTour = lazy(() => import("./NewYearTour"));
+const NEW_YEAR_PATH = "/new-year-special-swat-kalam";
+const isNewYearPath = (pathname) =>
+  pathname.toLowerCase().replace(/\/+$/, "") === NEW_YEAR_PATH;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -53,6 +59,10 @@ function Home() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  const clicked = useNavigationType() !== "POP"; // fade between pages, not on first load
+  const isNewYear = isNewYearPath(pathname);
+
   const [loading, setLoading] = useState(() => {
     try {
       return !sessionStorage.getItem("hasVisited");
@@ -89,6 +99,7 @@ function App() {
 
       <Header />
 
+      <div className={clicked ? "page-fade" : undefined} key={pathname}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/tour/:slug" element={<TourDetailPage />} />
@@ -99,9 +110,19 @@ function App() {
         <Route path="/privacypolicy" element={<Privacypolicy />} />
         <Route path="/termandconditions" element={<Termandconditions />} />
         <Route path="/customizetours" element={<CustomizeTour />} />
+        <Route
+          path={NEW_YEAR_PATH}
+          element={
+            <Suspense fallback={<div style={{ minHeight: "100vh", background: "#051a17" }} />}>
+              <NewYearTour />
+            </Suspense>
+          }
+        />
       </Routes>
+      </div>
 
-      <Footer />
+      {/* The campaign page has its own footer */}
+      {!isNewYear && <Footer />}
     </>
   );
 }
