@@ -1,64 +1,8 @@
-.gallery-page{background:#081210;color:#fff;min-height:100vh;padding-top:var(--header-h,100px);padding-bottom:80px;box-sizing:border-box}
-.top-page-banner{position:relative;width:100%;height:260px;background:url("./assets/Banner.png") no-repeat center center/cover;display:flex;align-items:center;justify-content:center;text-align:center;margin-top:0;border-bottom:none}
-.banner-overlay{position:absolute;inset:0;background:rgba(8,18,16,.75);z-index:1}
-.banner-inner{position:relative;z-index:2}
-.page-category{color:#00c853;font-family:"Quicksand",sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;display:block;margin-bottom:6px}
-.page-title{font-family:"Baloo 2",sans-serif;font-size:48px;font-weight:700;color:#fff;margin:0;line-height:1.1}
-.gallery-header{padding:40px 24px 30px;text-align:center}
-.sub-tag{color:#e6c182;font-family:"Quicksand",sans-serif;text-transform:uppercase;letter-spacing:2px;font-size:13px;font-weight:700}
-.gallery-header h1{font-family:"Baloo 2",sans-serif;font-size:38px;color:#fff;margin-top:8px}
-.magazine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+/* Photos keep their own shape and stack like a wall */
+.gallery-all { padding: clamp(40px, 6vw, 84px) 0 calc(var(--gap) + clamp(44px, 8vw, 120px)); }
+.gallery-wall { columns: 4; column-gap: 12px; }
+.gallery-wall li { break-inside: avoid; margin-bottom: 12px; }
+.gallery-wall .tile img { height: auto; }
 
-/* ---------- Gallery Card ---------- */
-.gallery-card{position:relative;height:340px;border-radius:16px;overflow:hidden;cursor:pointer;animation:scaleUp .5s ease forwards;background:#051a17}
-.gallery-card img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease,transform .5s ease}
-.gallery-card.is-loaded img{opacity:1}
-.gallery-card:hover img{transform:scale(1.06)}
-
-/* ---------- Image Loader (skeleton + spinner) ---------- */
-.img-loader{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#051a17 30%,#0e2b27 50%,#051a17 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;pointer-events:none}
-.img-spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.15);border-top-color:#00c853;border-radius:50%;animation:spin .8s linear infinite}
-.img-spinner-lg{width:46px;height:46px;border-width:4px}
-
-.card-info{position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,26,23,.9) 0%,transparent 70%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
-.cat-badge{color:#e6c182;font-size:12px;font-weight:700;text-transform:uppercase}
-.card-info h3{font-family:"Baloo 2",sans-serif;font-size:22px;color:#fff;margin:4px 0 8px}
-.view-link{font-size:13px;color:#00c853;font-weight:700}
-
-/* ---------- Lightbox ---------- */
-.lightbox-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;animation:fadeIn .25s ease}
-.lightbox-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:90vw;max-height:90vh;touch-action:pan-y}
-.lightbox-img{max-width:90vw;max-height:80vh;object-fit:contain;border-radius:12px;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .3s ease}
-.lightbox-img.is-loaded{opacity:1;animation:zoomIn .3s ease}
-.lightbox-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
-.lightbox-counter{margin-top:14px;font-family:"Quicksand",sans-serif;font-size:14px;font-weight:700;color:#e6c182;letter-spacing:1px}
-.close-btn{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.15);color:#fff;border:none;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px;z-index:3;transition:background .2s}
-.close-btn:hover{background:rgba(255,255,255,.3)}
-.nav-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;border:none;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:32px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:3;transition:background .2s}
-.nav-btn:hover{background:rgba(0,200,83,.6)}
-.nav-prev{left:20px}
-.nav-next{right:20px}
-
-/* ---------- Animations ---------- */
-@keyframes scaleUp{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-@keyframes zoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ---------- Mobile ---------- */
-@media(max-width:768px){
-  .gallery-page{overflow-x:hidden!important;width:100%!important;box-sizing:border-box!important}
-  .top-page-banner{height:200px}
-  .page-title{font-size:36px}
-  .magazine-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:10px!important;padding:0 10px!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
-  .gallery-card{height:190px!important;width:100%!important}
-  .img-spinner{width:28px;height:28px;border-width:3px}
-  .card-info{padding:12px!important}
-  .card-info h3{font-size:15px!important}
-
-  .nav-btn{width:38px;height:38px;font-size:26px}
-  .nav-prev{left:8px}
-  .nav-next{right:8px}
-  .lightbox-img{max-width:96vw;max-height:75vh}
-}
+@media (max-width: 1000px) { .gallery-wall { columns: 3; } }
+@media (max-width: 700px) { .gallery-wall { columns: 2; column-gap: 8px; } .gallery-wall li { margin-bottom: 8px; } }

@@ -1,465 +1,72 @@
-/* =====================================================
-   Expeditions section
-   (Banner / contact-page / breadcrumbs wali CSS jo pehle
-   thi, agar kisi aur page mein use ho rahi hai to usay
-   apni purani file mein rehne dein.)
-   ===================================================== */
+/* The journey: .road is tall, .road-stage stays on screen while it scrolls by */
+.road { margin-top: clamp(44px, 8vw, 120px); background: var(--green-deep); color: #fff; }
+.road-stage { position: relative; overflow: hidden; }
 
-.expeditions {
-  background: #fff;
-  padding: 100px 40px;
-  width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-}
+.road-title { height: 100svh; display: grid; align-content: center; justify-items: center; gap: clamp(28px, 4.6vw, 72px); padding: var(--header-h, 100px) 20px 40px; text-align: center; background: radial-gradient(90% 60% at 50% 100%, #1d4640, transparent); }
+.road-title h2 { font-size: clamp(58px, 14.6vw, 250px); line-height: .84; letter-spacing: -.04em; font-weight: 400; font-variation-settings: "opsz" 60; }
+.road-title h2 span { display: block; }
+.road-title h2 span:last-child { color: var(--gold); }
+.road-title p { max-width: 31em; color: var(--sand); font-size: 19px; }
 
-/* ---------- Section heading ---------- */
-.section-headings {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.section-headings.is-visible {
-  opacity: 1;
-  transform: none;
-}
+/* One valley. --up moves its skyline: 125% is below the screen, -4% covers it.
+   .scene is the dark mountain in front, .scene-in the photo right behind it. */
+.scene { --up: 0%; position: relative; height: 100svh; background: linear-gradient(#0f302b, var(--green-deep)); }
+.scene-in { position: absolute; inset: 0; overflow: hidden; background: var(--green-deep); }
+.scene-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(5, 26, 23, .3), transparent 30%, rgba(5, 26, 23, .35) 55%, rgba(5, 26, 23, .94) 90%), linear-gradient(90deg, rgba(5, 26, 23, .82), rgba(5, 26, 23, .3) 48%, transparent 72%); }
 
-.section-headings h2 {
-  font-family: "Baloo 2", sans-serif;
-  font-weight: 700;
-  color: var(--ink, #0c211e);
-  font-size: 38px;
-  margin-bottom: 10px;
-  text-align: center;
-}
+.scene-text { z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; padding: calc(var(--header-h, 100px) + 20px) 0 190px; }
+.scene-place { display: flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 500; }
+.scene-place .icon { width: 22px; height: 22px; }
+.scene h3 { max-width: 8em; margin: 8px 0 14px -.03em; font-size: clamp(52px, 9.4vw, 150px); line-height: .88; letter-spacing: -.035em; font-weight: 400; font-variation-settings: "opsz" 48; }
+.scene-days { display: flex; align-items: baseline; gap: 10px; font-size: 22px; font-weight: 500; }
+.scene-days b { font: 400 54px/1 var(--display); color: var(--gold); }
+.scene-date { color: var(--sand); }
+.scene-book { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 40px; margin-top: 20px; }
+.scene-book > span { display: grid; color: var(--sand); }
+.scene .price-now { color: #fff; font-size: 25px; }
+.scene .price-old { color: var(--sand); font-size: 15px; }
+.off-badge { align-self: center; margin-left: 8px; padding: 6px 13px; border-radius: 30px; background: var(--gold); color: var(--green-deep); font-weight: 600; font-size: 15px; white-space: nowrap; }
 
-.heading-line {
-  display: block;
-  width: 0;
-  height: 4px;
-  margin: 0 auto 18px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #00c853, #e6c182);
-  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
-}
-.section-headings.is-visible .heading-line {
-  width: 70px;
-}
+/* The road with its six stops */
+.route { display: none; }
+.route svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route path { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; }
+.route .road-gold path { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: none; }
+.route button { position: absolute; width: 44px; height: 44px; margin: -22px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.route button::before { content: ""; position: absolute; inset: 15px; border-radius: 50%; border: 2px solid #fff; background: var(--green-deep); transition: background-color .3s, border-color .3s, transform .4s var(--ease), box-shadow .4s; }
+.route .is-done::before { background: var(--gold); border-color: var(--gold); }
+.route .is-now::before { transform: scale(1.35); box-shadow: 0 0 0 6px rgba(230, 193, 130, .28); }
+.route span { position: absolute; top: 40px; left: 15px; white-space: nowrap; font-size: 16px; font-weight: 500; opacity: .8; transition: opacity .3s, color .3s; }
+.route .is-now span, .route button:hover span { opacity: 1; color: var(--gold); }
 
-.section-headings p {
-  font-family: "Quicksand", sans-serif;
-  color: var(--text-muted, #5c6866);
-  font-size: 16px;
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 48px;
+.road-end { position: relative; display: grid; place-items: center; padding: 56px 20px calc(56px + clamp(44px, 8vw, 120px)); background: var(--green-deep); color: #fff; }
+
+@media (min-width: 701px) {
+  /* Upright photos stand on the right and fade into the dark side */
+  .scene-photo.is-tall { left: auto; right: 0; width: 66%; object-position: 50% 45%; mask-image: linear-gradient(90deg, transparent, #000 45%); }
 }
 
-/* ---------- Grid ---------- */
-.exp-grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+@media (prefers-reduced-motion: no-preference) {
+  .road { height: calc(100svh + 6 * 88svh); }
+  .road-stage { position: sticky; top: 0; height: 100svh; }
+  .scene { --up: 125%; position: absolute; inset: 0; height: auto; will-change: clip-path;
+    clip-path: polygon(0% calc(var(--up) + -11%), 3.3% calc(var(--up) + -15.6%), 6.5% calc(var(--up) + -18%), 9.8% calc(var(--up) + -19.4%), 13% calc(var(--up) + -19%), 16.5% calc(var(--up) + -18.6%), 20% calc(var(--up) + -18.4%), 23.5% calc(var(--up) + -13.5%), 27% calc(var(--up) + -12%), 30.3% calc(var(--up) + -14.6%), 33.5% calc(var(--up) + -16.7%), 36.8% calc(var(--up) + -21.7%), 40% calc(var(--up) + -25%), 43.8% calc(var(--up) + -22.6%), 47.5% calc(var(--up) + -19.6%), 51.3% calc(var(--up) + -17%), 55% calc(var(--up) + -13%), 58.8% calc(var(--up) + -14.7%), 62.5% calc(var(--up) + -16%), 66.3% calc(var(--up) + -19.2%), 70% calc(var(--up) + -22%), 73.5% calc(var(--up) + -18%), 77% calc(var(--up) + -15.9%), 80.5% calc(var(--up) + -12.3%), 84% calc(var(--up) + -12%), 88% calc(var(--up) + -12.6%), 92% calc(var(--up) + -14.1%), 96% calc(var(--up) + -16.6%), 100% calc(var(--up) + -18%), 100% 100%, 0 100%); }
+  .scene-in {
+    clip-path: polygon(0% calc(var(--up) + -5%), 4.3% calc(var(--up) + -3.7%), 8.5% calc(var(--up) + -0.5%), 12.8% calc(var(--up) + -1%), 17% calc(var(--up) + -1%), 20.5% calc(var(--up) + -4.6%), 24% calc(var(--up) + -6%), 27.5% calc(var(--up) + -7.6%), 31% calc(var(--up) + -9%), 35% calc(var(--up) + -6.8%), 39% calc(var(--up) + -7.4%), 43% calc(var(--up) + -4.1%), 47% calc(var(--up) + -2%), 50.3% calc(var(--up) + -2.2%), 53.5% calc(var(--up) + -4.6%), 56.8% calc(var(--up) + -7.3%), 60% calc(var(--up) + -10%), 64% calc(var(--up) + -8.2%), 68% calc(var(--up) + -7.2%), 72% calc(var(--up) + -2.9%), 76% calc(var(--up) + -1%), 79.5% calc(var(--up) + -5.2%), 83% calc(var(--up) + -7%), 86.5% calc(var(--up) + -9%), 90% calc(var(--up) + -9%), 92.5% calc(var(--up) + -7.5%), 95% calc(var(--up) + -5.8%), 97.5% calc(var(--up) + -6.1%), 100% calc(var(--up) + -5%), 100% 100%, 0 100%); }
+  .route { display: block; position: absolute; left: max(20px, 50% - 600px); right: max(20px, 50% - 600px); bottom: 62px; height: 78px; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+  .route.is-on { opacity: 1; visibility: visible; }
 }
 
-/* ---------- Card + staggered reveal ---------- */
-.exp-card {
-  position: relative;
-  border: 1px solid var(--border-soft, #e3e1dd);
-  border-radius: 14px;
-  overflow: hidden;
-  background: #fff;
-  opacity: 0; /* reveal se pehle chhupa hua */
-  transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s ease,
-    border-color 0.4s ease;
-}
-
-.exp-card.is-visible {
-  opacity: 1;
-  /* backwards: delay ke dauran start state, baad mein hover transform free rehta hai */
-  animation: cardIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
-}
-
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(60px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.exp-card:hover {
-  transform: translateY(-10px);
-  border-color: #e6c182;
-  box-shadow:
-    0 22px 40px rgba(12, 33, 30, 0.14),
-    0 0 0 1px rgba(230, 193, 130, 0.35);
-}
-
-/* ---------- Image ---------- */
-.exp-img {
-  position: relative;
-  height: 560px;
-  background: #f4f6f5;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.exp-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.exp-card:hover .exp-img img {
-  transform: scale(1.1);
-}
-
-.exp-img-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 26, 23, 0) 45%,
-    rgba(5, 26, 23, 0.85) 100%
-  );
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  z-index: 1;
-}
-.exp-card:hover .exp-img-overlay {
-  opacity: 1;
-}
-
-/* "Explore Tour" pill neeche se slide hoti hai */
-.explore-pill {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  z-index: 2;
-  transform: translate(-50%, 24px);
-  opacity: 0;
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--ink, #0c211e);
-  font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  padding: 10px 22px;
-  border-radius: 30px;
-  white-space: nowrap;
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
-}
-.exp-card:hover .explore-pill {
-  transform: translate(-50%, 0);
-  opacity: 1;
-}
-
-/* ---------- Badges ---------- */
-.days-badge {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  background: var(--badge-brown, #6b5535);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 5px;
-  z-index: 2;
-  transition:
-    transform 0.35s ease,
-    background 0.35s ease;
-}
-.exp-card:hover .days-badge {
-  background: #00c853;
-  transform: scale(1.1) rotate(-3deg);
-}
-
-.sale-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  background: var(--gold, #e6c182);
-  color: var(--green-deep, #051a17);
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-/* ---------- Body ---------- */
-.exp-body {
-  padding: 20px 20px 24px;
-}
-
-.exp-body h4 {
-  font-family: "Baloo 2", sans-serif;
-  font-weight: 700;
-  color: var(--ink, #0c211e);
-  font-size: 19px;
-  margin-bottom: 6px;
-  transition:
-    color 0.25s ease,
-    letter-spacing 0.25s ease;
-}
-
-.exp-card:hover .exp-body h4 {
-  color: #00a844;
-}
-
-.exp-departure {
-  font-size: 13.5px;
-  color: var(--text-muted, #5c6866);
-  margin-bottom: 16px;
-}
-
-.exp-divider {
-  position: relative;
-  height: 1px;
-  background: var(--border-soft, #e3e1dd);
-  margin-bottom: 14px;
-  overflow: hidden;
-}
-/* hover par divider mein green line chalti hai */
-.exp-divider::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #00c853, #e6c182);
-  transform: translateX(-100%);
-  transition: transform 0.6s ease;
-}
-.exp-card:hover .exp-divider::after {
-  transform: translateX(0);
-}
-
-.exp-price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.exp-price-row .label {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--badge-brown, #6b5535);
-}
-
-.exp-price-row .value {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--ink, #0c211e);
-}
-
-.exp-sub {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  color: var(--text-muted-2, #8a9491);
-  margin-bottom: 16px;
-}
-/* Discount ON: two prices each, so Solo and Couple get a line of their own */
-.exp-sub:has(.on-sale) {
-  flex-direction: column;
-  gap: 4px;
-}
-.exp-sub:has(.on-sale) > span {
-  display: flex;
-  justify-content: space-between;
-}
-.exp-sub .price-old {
-  font-size: inherit;
-}
-
-.exp-img-link,
-.exp-title-link {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-
-/* ---------- Book button (shine sweep) ---------- */
-.exp-actions {
-  margin-top: 5px;
-  width: 100%;
-}
-
-.btn-exp-book {
-  position: relative;
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, #00c853, #00a844);
-  color: #fff;
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-  overflow: hidden;
-  box-sizing: border-box;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.btn-exp-book span {
-  position: relative;
-  z-index: 1;
-}
-
-.btn-exp-book::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -80%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(255, 255, 255, 0.45),
-    transparent
-  );
-  transform: skewX(-20deg);
-}
-
-.btn-exp-book:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(0, 200, 83, 0.35);
-}
-.btn-exp-book:hover::before {
-  animation: shine 0.8s ease;
-}
-.btn-exp-book:active {
-  transform: translateY(0) scale(0.98);
-}
-
-@keyframes shine {
-  to {
-    left: 140%;
-  }
-}
-
-/* ---------- View All ---------- */
-.view-all-wrap {
-  text-align: center;
-  margin-top: 56px;
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.view-all-wrap.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-.btn-view-all {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  border: 1.5px solid var(--ink, #0c211e);
-  color: var(--ink, #0c211e);
-  padding: 14px 28px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;
-  overflow: hidden;
-  z-index: 0;
-  transition:
-    color 0.35s ease,
-    transform 0.25s ease,
-    box-shadow 0.3s ease;
-}
-
-/* neeche se background fill hota hai */
-.btn-view-all::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink, #0c211e);
-  transform: translateY(101%);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: -1;
-}
-
-.btn-view-all:hover {
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(12, 33, 30, 0.2);
-}
-.btn-view-all:hover::before {
-  transform: translateY(0);
-}
-
-.btn-view-all .arrow {
-  display: inline-block;
-  transition: transform 0.3s ease;
-}
-.btn-view-all:hover .arrow {
-  transform: translateX(6px);
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 980px) {
-  .exp-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 560px) {
-  .expeditions {
-    padding: 60px 20px;
-  }
-  .exp-grid {
-    grid-template-columns: 1fr;
-  }
-  .exp-img {
-    height: 460px;
-  }
-  /* touch devices par pill hamesha nazar aaye */
-  .explore-pill {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-  .exp-img-overlay {
-    opacity: 1;
-  }
-}
-
-/* Jin users ne "reduce motion" on rakha hai unke liye animations band */
-@media (prefers-reduced-motion: reduce) {
-  .exp-card,
-  .exp-card.is-visible,
-  .section-headings,
-  .view-all-wrap,
-  .sale-badge {
-    animation: none !important;
-    transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .heading-line {
-    width: 70px;
-    transition: none;
-  }
+@media (max-width: 1000px) { .route span { display: none; } .route { bottom: 34px; right: 100px; } .scene-text { padding-bottom: 150px; } }
+@media (max-width: 700px) {
+  .road-title p { font-size: 17px; }
+  .scene-in::after { background: linear-gradient(rgba(5, 26, 23, .35), transparent 25%, rgba(5, 26, 23, .55) 55%, rgba(5, 26, 23, .96) 82%); }
+  .scene-photo { height: 78%; }
+  .scene h3 { font-size: clamp(50px, 16vw, 76px); }
+  .scene-text { padding-bottom: 116px; }
+  .scene-book { gap: 14px 28px; }
+  .scene-book .btn { width: 100%; }
+  .scene .price-now { font-size: 22px; }
+  .route { height: 44px; bottom: 32px; right: 92px; }
 }

@@ -1,202 +1,133 @@
+/* ==================================================================
+   Bin Waleed Tours: the design used on every page.
+   Colours and fonts are set once here. Change them here only.
+   ================================================================== */
+@font-face { font-family: "Display"; src: url("/new-year-2027/bodoni.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Text"; src: url("/new-year-2027/jost.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+
 :root {
   --cream: #faf9f7;
-  --cream-2: #f4f3f1;
-  --gray-bg: #efeeec;
+  --sand: #ece7dc;
+  --line: #dcd7cc;
   --ink: #0c211e;
-  --ink-2: #112523;
   --green-deep: #051a17;
+  --green-hover: #1d4640;
   --green-accent: #00c853;
   --gold: #e6c182;
+  --gold-dark: #b98f45;
   --badge-brown: #6b5535;
   --text-muted: #5c6866;
-  --text-muted-2: #8a9491;
   --white: #ffffff;
-  --border-soft: #e3e1dd;
+
+  --display: "Display", "Bodoni MT", Didot, Georgia, serif;
+  --text: "Text", Jost, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --gap: clamp(72px, 9vw, 128px); /* space above and below a section */
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* ---------- Base ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 17px/1.55 var(--text); color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; font-variation-settings: "opsz" 24; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4.4vw, 56px); letter-spacing: -.01em; }
+h3 { font-size: 24px; }
+h3, strong, .plan b, .cities li, .valley-tab b { font-variation-settings: "opsz" 14; } /* thicker thin strokes at small sizes */
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 3px; }
+
+/* ---------- Layout ---------- */
+.page { overflow-x: clip; }
+.page * { min-width: 0; }
+.page section { position: relative; scroll-margin-top: var(--header-h, 100px); }
+.wrap { width: min(1200px, 100% - 40px); margin-inline: auto; position: relative; }
+.band { padding-block: var(--gap); }
+.band-sand { background: var(--sand); }
+/* A sand section followed by a dark one leaves room for the mountains */
+.band-sand:has(+ .band-dark) { padding-bottom: calc(var(--gap) + clamp(44px, 8vw, 120px)); }
+.page .band-sand + .band-dark { margin-top: 0; }
+.band-dark { background: var(--ink); color: #fff; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 48px; margin-bottom: clamp(28px, 4vw, 52px); }
+.head h2 { flex: 1 1 480px; max-width: 15em; }
+.head p { max-width: 27em; color: var(--text-muted); }
+.band-dark .head p { color: var(--sand); }
+.label { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 600; color: var(--badge-brown); }
+.band-dark .label { color: var(--gold); }
+.icon { width: 30px; height: 30px; flex: none; }
+.wa-icon { width: 22px; height: 22px; flex: none; }
+
+/* ---------- Buttons ---------- */
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 12px 28px; border: 1px solid transparent; border-radius: 8px; font: 600 16px/1.3 var(--text); letter-spacing: .02em; text-align: center; cursor: pointer; transition: background-color .2s, transform .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn .icon { width: 20px; height: 20px; transition: transform .3s var(--ease); }
+.btn:hover .icon { transform: translateX(4px); }
+.btn-gold { background: linear-gradient(100deg, var(--gold), #d4a94f); color: var(--green-deep); }
+.btn-green { background: var(--ink); color: #fff; }
+.btn-green:hover { background: var(--green-hover); }
+.btn-wa { background: #25d366; color: #04240f; }
+.btn-wa:hover { background: #3be07a; }
+.btn-line { border-color: currentColor; }
+.btn-line:hover { background: rgba(12, 33, 30, .07); }
+.on-photo .btn-line { background: rgba(5, 26, 23, .3); }
+.on-photo .btn-line:hover { background: rgba(5, 26, 23, .65); }
+/* A band of light crosses the main buttons on hover */
+.btn-gold::after, .btn-wa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #0000 35%, rgba(255, 255, 255, .45) 50%, #0000 65%); transform: translateX(-101%); }
+.btn-gold:hover::after, .btn-wa:hover::after { transform: translateX(101%); transition: transform .8s ease; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Mountain ridge between sections ---------- */
+.ridge { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(44px, 8vw, 120px); display: block; pointer-events: none; }
+.ridge-top { bottom: calc(100% - 2px); }
+
+/* ---------- Banner on the inner pages ---------- */
+.banner { display: flex; align-items: end; min-height: min(74svh, 660px); padding: calc(var(--header-h, 100px) + 48px) 0 clamp(90px, 13vw, 190px); background: var(--green-deep); color: #fff; overflow: hidden; }
+.banner-photo { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; animation: settle 2.4s var(--ease); }
+.banner::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 26, 23, .55), rgba(5, 26, 23, .25) 45%, rgba(5, 26, 23, .7)), linear-gradient(90deg, rgba(5, 26, 23, .7), transparent 75%); }
+.banner-in, .banner .ridge { z-index: 2; }
+.banner h1 { font-size: clamp(46px, 9vw, 128px); line-height: .95; letter-spacing: -.03em; font-variation-settings: "opsz" 48; font-weight: 400; }
+.banner-in > * { animation: rise 1s var(--ease) backwards; }
+.banner-in > :nth-child(2) { animation-delay: .12s; }
+.banner-in > :nth-child(3) { animation-delay: .24s; }
+.crumbs { display: flex; gap: 10px; margin-bottom: 16px; color: var(--gold); font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+/* ---------- White card with a form ("boarding pass") ---------- */
+.pass { background: #fff; color: var(--ink); border-radius: 12px; padding: clamp(20px, 3vw, 34px); display: grid; gap: 18px; box-shadow: 0 24px 60px -30px rgba(12, 33, 30, .5); }
+.pass h2, .pass legend { font: 500 26px/1.1 var(--display); }
+.field { display: grid; gap: 6px; }
+.field > span, .field > label { font-weight: 500; font-size: 16px; }
+.field input, .field select, .field textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #d3cdc0; border-radius: 8px; background: var(--cream); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 3px solid var(--gold); outline-offset: 0; border-color: var(--ink); }
+.field ::placeholder { color: #69736f; }
+
+/* ---------- Animations ---------- */
+@keyframes rise { from { opacity: 0; translate: 0 32px; } }
+@keyframes open { from { opacity: 0; clip-path: inset(0 0 45% 0); } to { clip-path: inset(0); } }
+@keyframes settle { from { scale: 1.12; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-show]:not([data-seen]) { opacity: 0; }
+  [data-show][data-seen] { animation: rise 1s var(--ease) var(--wait, 0ms) backwards; }
+  [data-show="photo"][data-seen] { animation-name: open; }
+}
+/* The first page waits for the loader before it plays its entrance */
+.is-loading * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-html {
-  scroll-behavior: smooth;
+@media (max-width: 700px) {
+  .banner { min-height: 60svh; }
+  .btn-row .btn { flex: 1 1 auto; }
 }
 
-body {
-  font-family: "Quicksand", sans-serif;
-  color: var(--ink);
-  background: var(--cream);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: "Baloo 2", sans-serif;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.15;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-ul {
-  list-style: none;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 40px;
-}
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted-2);
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  position: relative;
-  min-height: 700px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #fff;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(10, 25, 30, 0.35) 0%,
-      rgba(10, 25, 30, 0.15) 35%,
-      rgba(6, 20, 18, 0.55) 100%
-    ),
-    url("https://loremflickr.com/1920/1000/mountains,lake,valley,pakistan")
-      center/cover no-repeat;
-  padding: 80px 24px;
-}
-.hero-inner {
-  max-width: 820px;
-}
-.hero h1 {
-  font-size: 58px;
-  color: #fff;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
-  margin-bottom: 24px;
-}
-.hero p {
-  font-size: 18px;
-  color: #f1f1ee;
-  max-width: 640px;
-  margin: 0 auto 34px;
-}
-.hero-buttons {
-  display: flex;
-  gap: 14px;
-  justify-content: center;
-}
-
-/* ---------- Two feature cards ---------- */
-
-
-/* ---------- Section heading ---------- */
-.section-heading {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 56px;
-}
-.section-heading h2 {
-  font-size: 38px;
-  margin-bottom: 14px;
-}
-.section-heading p {
-  color: var(--text-muted);
-  font-size: 16px;
-}
-.section-headings h2 {
-  font-family: "Baloo 2", sans-serif;
-  font-weight: 700;
-  color: var(--ink, #0c211e) !important;
-  line-height: 1.15;
-  font-size: 38px;
-  margin-bottom: 14px;
-  text-align: center;
-}
-
-
-/* ---------- Responsive ---------- */
-@media (max-width: 980px) {
-  nav.links {
-    display: none;
-  }
-  .split-grid {
-    grid-template-columns: 1fr;
-  }
-  .dest-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .exp-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .features-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .testimonial-card {
-    grid-template-columns: 1fr;
-  }
-  .testimonial-img {
-    min-height: 280px;
-    order: -1;
-  }
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .hero h1 {
-    font-size: 40px;
-  }
-}
-@media (max-width: 560px) {
-  .dest-grid {
-    grid-template-columns: 1fr;
-  }
-  .exp-grid {
-    grid-template-columns: 1fr;
-  }
-  .features-grid {
-    grid-template-columns: 1fr;
-  }
-  .footer-grid {
-    grid-template-columns: 1fr;
-  }
-  .hero-buttons {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .nav-wrap {
-    padding: 16px 20px;
-  }
-  .container,
-  .split-cards,
-  .destinations,
-  .expeditions,
-  .testimonial-section,
-  .features {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-}
+/* ---------- Page change ---------- */
+.page-fade { animation: fade .5s ease-out; }
+.page-wait { min-height: 100vh; background: var(--green-deep); }

@@ -1,143 +1,24 @@
-/* ---------- Split Cards Section (Fully Scoped & Merged) ---------- */
-.split-cards {
-  padding: 50px 40px;
-  min-height: 720px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  position: relative;
-  background: #03120f;
-}
+.words { padding: clamp(20px, 3vw, 44px) 0 clamp(20px, 4vw, 60px); }
+.word { position: relative; display: block; overflow: hidden; padding: clamp(24px, 2.6vw, 38px) 0 clamp(26px, 3vw, 44px); }
+.word + .word .wrap::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * clamp(24px, 2.6vw, 38px)); height: 1px; background: var(--line); }
+.word::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(5, 26, 23, .5), rgba(5, 26, 23, .5)), var(--photo) center / cover; opacity: 0; scale: 1.08; transition: opacity .5s, scale 1.2s var(--ease); }
+.word .wrap { display: block; }
+.word-top { display: flex; justify-content: space-between; gap: 20px; font-weight: 500; color: var(--badge-brown); transition: color .3s; }
+.word-top em { display: inline-flex; align-items: center; gap: 10px; font-style: normal; font-weight: 600; color: var(--ink); transition: color .3s; }
+.word-top .icon { width: 22px; height: 22px; transition: transform .3s var(--ease); }
+.word strong { display: block; margin-left: -.03em; padding-bottom: .24em; margin-bottom: -.12em; font: 500 clamp(66px, 9.4vw, 126px)/.98 var(--display); font-variation-settings: "opsz" 28; letter-spacing: -.035em; color: transparent; background: linear-gradient(rgba(5, 26, 23, .42), rgba(5, 26, 23, .42)), var(--photo) 50% 60% / cover; background-clip: text; -webkit-background-clip: text; transition: color .4s; }
 
-.split-cards .split-grid {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+@media (hover: hover) {
+  .word:hover::before { opacity: 1; scale: 1; }
+  .word:hover strong, .word:hover .word-top em { color: #fff; }
+  .word:hover .word-top { color: var(--gold); }
+  .word:hover .icon { transform: translateX(8px); }
 }
-
-.split-cards .split-card {
-  position: relative;
-  height: 340px;
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  background-size: cover;
-  background-position: center;
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  will-change: transform, opacity;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.split-cards .split-card:hover {
-  border-color: rgba(212, 175, 55, 0.5);
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.6),
-    0 0 20px rgba(212, 175, 55, 0.15);
-}
-
-.split-cards .split-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0) 25%,
-    rgba(5, 26, 23, 0.9) 100%
-  );
-}
-
-.split-cards .split-card .split-content {
-  position: relative;
-  z-index: 2;
-  padding: 28px;
-  color: #fff;
-}
-
-.split-cards .split-card .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #d4af37;
-  margin-bottom: 8px;
-  display: block;
-  font-family: "Quicksand", sans-serif;
-}
-
-.split-cards .split-card h3 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 30px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.15;
-  margin-top: 0;
-  margin-bottom: 16px;
-}
-
-.split-cards .tag-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #d4af37;
-  color: #03120f;
-  font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  padding: 11px 18px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition:
-    transform 0.25s ease,
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.split-cards .tag-btn:hover {
-  transform: translateY(-2px);
-  background: #ffffff;
-  color: #03120f;
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
-}
-
-/* Fallback images (JSX ke inline style wali images inko override kar deti hain) */
-.split-cards .card-1 {
-  background-image:
-    linear-gradient(180deg, rgba(10, 10, 20, 0.15), rgba(0, 0, 0, 0.4)),
-    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80");
-}
-
-.split-cards .card-2 {
-  background-image:
-    linear-gradient(180deg, rgba(10, 10, 20, 0.05), rgba(0, 0, 0, 0.3)),
-    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80");
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 980px) {
-  .split-cards {
-    min-height: auto;
-    padding: 40px 24px;
-  }
-  .split-cards .split-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .split-cards {
-    padding: 30px 16px;
-  }
-  .split-cards .split-card {
-    height: 300px;
+/* The photo slides inside the letters while the page scrolls */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .word { view-timeline: --word; }
+    .word strong[data-seen] { animation: rise 1s var(--ease) backwards, photo-slide linear both; animation-timeline: auto, --word; }
+    @keyframes photo-slide { from { background-position: 0 0, 50% 0%; } to { background-position: 0 0, 50% 100%; } }
   }
 }

@@ -1,142 +1,58 @@
-import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Icon, Page, PageBanner } from "./shared";
 import { DiscountBadge, Price } from "./Price";
-import "./Expeditions.css";
+import { couplePrice, toursData } from "./data/toursData";
+import "./OurTour.css";
 
-import naranImg from "./tourImg/Naran.webp";
-import swatImg from "./tourImg/swat.webp";
-import kashmirImg from "./tourImg/Kashmir.webp";
-import kumratImg from "./tourImg/kumrat.webp";
-import hunzaImg from "./tourImg/hunza.webp";
-import fairyMeadowsImg from "./tourImg/fairymeadows.webp";
-import skarduImg from "./tourImg/skardu.webp";
-import hunzaSkarduImg from "./tourImg/hunzaskardu.webp";
+// [3, 4, 5, 6, 8]: the tours are grouped by how many days they take
+const lengths = [...new Set(toursData.map((t) => t.days))];
 
-const expeditionsData = [
-  { id: 1, slug: "naran-valley", title: "Naran Valley", image: naranImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 2, slug: "swat-valley", title: "Swat Valley", image: swatImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 3, slug: "kashmir", title: "Kashmir", image: kashmirImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 4, slug: "kumrat-jhazbanda", title: "Kumrat & Jhazbanda", image: kumratImg, badge: "4 Days", departure: "Departures: Wed Night", price: "PKR 25,000", solo: "25,000", couple: "55,000" },
-  { id: 5, slug: "hunza-khunjrab-pass", title: "Hunza & Khunjrab Pass", image: hunzaImg, badge: "5 Days", departure: "Departures: Tue & Fri Night", price: "PKR 29,000", solo: "29,000", couple: "65,000" },
-  { id: 6, slug: "fairy-meadows", title: "Fairy Meadows", image: fairyMeadowsImg, badge: "5 Days", departure: "Departures: Tue & Fri Night", price: "PKR 29,000", solo: "29,000", couple: "65,000" },
-  { id: 7, slug: "skardu-valley", title: "Skardu Valley", image: skarduImg, badge: "6 Days", departure: "Departures: Thu Night", price: "PKR 36,000", solo: "36,000", couple: "82,000" },
-  { id: 8, slug: "hunza-skardu", title: "Hunza & Skardu", image: hunzaSkarduImg, badge: "8 Days", departure: "Departures: Fri Night", price: "PKR 44,000", solo: "44,000", couple: "97,000" },
-];
-
-// "18,500" / "PKR 18,500" -> 18500
-const toNumber = (str) => parseInt(String(str).replace(/[^0-9]/g, ""), 10) || 0;
-
-/* Same reveal used on the home expeditions section.
-   Cards and the heading stay at opacity 0 until .is-visible is added. */
-function useReveal(threshold = 0.15) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold, rootMargin: "0px 0px -60px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-
-  return [ref, shown];
-}
-
-function TourCard({ exp, index }) {
-  const [ref, shown] = useReveal();
-  const delay = (index % 3) * 140;
-
+function TourCard({ tour }) {
+  const { small, large } = tour.photo;
   return (
-    <div
-      ref={ref}
-      className={`exp-card ${shown ? "is-visible" : ""}`}
-      style={{ "--delay": `${delay}ms` }}
-    >
-      <Link to={`/tour/${exp.slug}`} className="exp-img-link">
-        <div className="exp-img">
-          <img src={exp.image} alt={exp.title} loading="lazy" />
-          <span className="days-badge">{exp.badge}</span>
-          <DiscountBadge className="sale-badge" />
-        </div>
+    <li data-show>
+      <Link to={`/tour/${tour.slug}`} className="tour-card">
+        <span className="tour-photo">
+          <img src={small} srcSet={small === large ? undefined : `${small} 560w, ${large} 1125w`} sizes="(max-width: 700px) 100vw, 500px" alt="" loading="lazy" decoding="async" />
+          <DiscountBadge className="tour-off" />
+        </span>
+        <span className="tour-text">
+          <strong>{tour.name}</strong>
+          <span>{tour.departure}</span>
+          <span className="tour-prices">
+            <span>Solo <Price amount={tour.price} /></span>
+            <span>Couple <Price amount={couplePrice(tour)} /></span>
+          </span>
+          <span className="tour-go">Book Now <Icon name="arrow" /></span>
+        </span>
       </Link>
-
-      <div className="exp-body">
-        <Link to={`/tour/${exp.slug}`} className="exp-title-link">
-          <h4>{exp.title}</h4>
-        </Link>
-        <div className="exp-departure">{exp.departure}</div>
-        <div className="exp-divider"></div>
-
-        <div className="exp-price-row">
-          <span className="label">Starting from</span>
-          <span className="value">
-            <Price amount={toNumber(exp.solo)} />
-          </span>
-        </div>
-
-        <div className="exp-sub">
-          <span>
-            Solo: <Price amount={toNumber(exp.solo)} />
-          </span>
-          <span>
-            Couple: <Price amount={toNumber(exp.couple)} />
-          </span>
-        </div>
-
-        <div className="exp-actions">
-          <Link to={`/tour/${exp.slug}`} className="btn-exp-book">Book Now</Link>
-        </div>
-      </div>
-    </div>
+    </li>
   );
 }
 
 export default function OurTour() {
-  const [headRef, headShown] = useReveal(0.3);
-
   return (
-    <div className="contact-page-wrapper">
-      {/* ---------- Top Page Hero Banner ---------- */}
-      <div className="page-banner">
-        <div className="banner-overlay"></div>
-        <div className="banner-content">
-          <h1>Our Tour</h1>
-          <div className="breadcrumbs">
-            <Link to="/">Home</Link>
-            <span>/</span>
-            <span className="current">Our Tour</span>
+    <Page>
+      <PageBanner title="Our Tour" photo="banner" wide position="50% 45%" />
+      <section className="tours" id="tours" aria-labelledby="tours-h">
+        <div className="wrap">
+          <div className="head" data-show>
+            <h2 id="tours-h">Featured Expeditions</h2>
+            <p>Curated itineraries designed to showcase alpine beauty. From swift weekend escapes to comprehensive highland tours.</p>
           </div>
-        </div>
-      </div>
-
-      <section className="expeditions" id="tours">
-        <div
-          ref={headRef}
-          className={`section-headings ${headShown ? "is-visible" : ""}`}
-        >
-          <h2>Featured Expeditions</h2>
-          <p>Curated itineraries designed to showcase alpine beauty. From swift weekend escapes to comprehensive highland tours.</p>
-        </div>
-
-        <div className="exp-grid">
-          {expeditionsData.map((exp, index) => (
-            <TourCard key={exp.id} exp={exp} index={index} />
-          ))}
+          {lengths.map((days) => {
+            const tours = toursData.filter((t) => t.days === days);
+            return (
+              <div className="tour-row" key={days}>
+                <h3 data-show><b>{days}</b> Days</h3>
+                <ul className={tours.length === 1 ? "tour-list is-single" : "tour-list"}>
+                  {tours.map((t) => <TourCard key={t.slug} tour={t} />)}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </section>
-    </div>
+    </Page>
   );
 }

@@ -1,173 +1,21 @@
-/* ---------- Instagram CTA Section Styles ---------- */
-.instagram-cta-section {
-  background: var(--gray-bg, #efeeec);
-  padding: 80px 20px;
-}
+.reels { overflow: hidden; }
+.reels-in { min-height: clamp(640px, 62vw, 900px); display: grid; align-items: center; padding-block: 60px; z-index: 1; pointer-events: none; }
+.reels-text { width: 47%; pointer-events: auto; }
+.reels h2 { font-size: clamp(38px, 5.2vw, 74px); line-height: .98; }
+.reels p { max-width: 30em; margin-top: 20px; font-size: 19px; color: #42504d; }
+.reels-stats { display: flex; gap: 48px; margin: 28px 0 32px; color: var(--text-muted); }
+.reels-stats b { display: block; font: 400 clamp(44px, 5vw, 68px)/1 var(--display); color: var(--ink); }
 
-.instagram-cta-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  background: linear-gradient(135deg, #051a17 0%, #0c211e 100%);
-  border-radius: 24px;
-  padding: 50px 60px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
-  position: relative;
-  overflow: hidden;
-}
+/* Leaning wall of trip photos and videos, running off the right edge */
+.wall { position: absolute; top: 50%; left: 53%; width: max(56%, 640px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; transform: translateY(-50%) rotate(7deg); }
+.wall-col { display: grid; gap: 16px; will-change: transform; }
+.wall img, .wall video { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--green-hover); }
+.wall video { aspect-ratio: 9 / 16; }
 
-/* Left Content Styles */
-.instagram-cta-content {
-  flex: 1;
-  color: #ffffff;
-}
-
-.cta-badge {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
-  padding: 6px 14px;
-  border-radius: 30px;
-  font-family: "Quicksand", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #00c853;
-  margin-bottom: 16px;
-}
-
-.instagram-cta-content h2 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.15;
-  margin-bottom: 12px;
-  color: #ffffff;
-}
-
-.instagram-cta-content p {
-  font-family: "Quicksand", sans-serif;
-  font-size: 16px;
-  color: #b0bec5;
-  line-height: 1.5;
-  margin-bottom: 24px;
-}
-
-/* Stats Row */
-.cta-stats {
-  display: flex;
-  gap: 30px;
-  margin-bottom: 30px;
-}
-
-.cta-stats h3 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  color: #ffffff;
-  margin: 0;
-}
-
-.cta-stats span {
-  font-family: "Quicksand", sans-serif;
-  font-size: 13px;
-  color: #90a4ae;
-}
-
-/* CTA Button with Instagram Gradient */
-.btn-instagram-visit {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
-  color: #ffffff;
-  padding: 14px 28px;
-  border-radius: 30px;
-  text-decoration: none;
-  font-family: "Baloo 2", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  box-shadow: 0 8px 20px rgba(253, 29, 29, 0.3);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.btn-instagram-visit:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 25px rgba(253, 29, 29, 0.4);
-}
-
-/* Right Visuals (Reels Preview Cards) */
-.instagram-cta-visuals {
-  flex: 0.8;
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  position: relative;
-}
-
-.preview-card {
-  width: 180px;
-  height: 310px;
-  border-radius: 16px;
-  overflow: hidden;
-  position: relative;
-}
-
-.preview-card.card-2 {
-  transform: translateY(25px); /* Offset card layout for modern look */
-}
-
-.preview-card video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.preview-card span {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(6px);
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-family: "Quicksand", sans-serif;
-  font-size: 11px;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .instagram-cta-container {
-    flex-direction: column;
-    padding: 40px 25px;
-    text-align: center;
-  }
-
-  .cta-badge {
-    margin: 0 auto 16px;
-  }
-
-  .cta-stats {
-    justify-content: center;
-  }
-
-  .instagram-cta-content h2 {
-    font-size: 28px;
-  }
-
-  .instagram-cta-visuals {
-    width: 100%;
-    margin-top: 15px;
-  }
-
-  .preview-card {
-    width: 140px;
-    height: 240px;
-  }
+  .reels-in { min-height: 0; padding-block: 64px 0; }
+  .reels-text { width: auto; }
+  .reels-text .btn { width: 100%; }
+  .wall { position: relative; top: auto; left: -8%; width: 116%; height: 560px; margin-top: 64px; gap: 10px; align-content: center; overflow: hidden; border-radius: 10px; transform: rotate(5deg); }
+  .wall-col { gap: 10px; }
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { discountPercent } from "./config/discount";
 import "./Announcementbar.css";
 
@@ -84,9 +85,9 @@ function OfferBar() {
           </span>
         </div>
 
-        <a href="/Contact_Us" className="ab-btn">
+        <Link to="/Contact_Us" className="ab-btn">
           Book Now
-        </a>
+        </Link>
       </div>
 
       <button

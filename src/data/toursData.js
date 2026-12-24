@@ -1,4 +1,9 @@
-// File Path: src/data/toursData.js
+// Every tour lives here once. The Home page, the Our Tours page and the
+// tour details page all read from this list, so a price is changed in one place.
+//   price           solo price per person, in PKR
+//   photo           picture on the tour cards
+//   cover           wide picture at the top of the tour page (optional)
+//   coupleSurcharge added for a couple's private room (5000 if not set)
 
 // Local Tour Images Import
 import naranImg from "../tourImg/Naranp.webp";
@@ -7,21 +12,28 @@ import kashmirImg from "../tourImg/Kashmirp.webp";
 import kumratImg from "../tourImg/kumratp.webp";
 import hunzaImg from "../tourImg/hunzap.webp";
 import fairyMeadowsImg from "../tourImg/fairymeadowsp.webp";
-import skarduImg from "../tourImg/skardup.webp";
+// skardup.webp has the wrong price printed on it (18,500 instead of 36,000),
+// so the version without a price is used until a corrected poster is ready.
+import skarduImg from "../tourImg/skardu.webp";
 import hunzaSkarduImg from "../tourImg/hunzaskardup.webp";
 
 export const toursData = [
   {
     id: 1,
     slug: "naran-valley",
+    name: "Naran Valley",
+    days: 3,
+    departure: "Departures: Mon & Thu Night",
+    photo: { small: "/photos/img-0927-sm.webp", large: "/photos/img-0927-lg.webp" },
+    cover: "/photos/hero-lake-lg.webp",
     title: "Naran & Saif-ul-Malook Tour",
     location: "Kaghan Valley, KPK",
     duration: "3 Days / 2 Nights",
     groupSize: "20 - 22 People",
-    price: "PKR 18,500",
+    price: 18500,
     rating: 4.8,
     reviewsCount: 34,
-    heroImage: naranImg,
+    poster: naranImg,
 
     // 📄 FIXED: Path corrected to /pdfs/ matching folder structure
     pdfUrl: "/pdfs/3DaysNaranBabusarTop.pdf",
@@ -64,14 +76,19 @@ export const toursData = [
   {
     id: 2,
     slug: "swat-valley",
+    name: "Swat Valley",
+    days: 3,
+    departure: "Departures: Mon & Thu Night",
+    photo: { small: "/new-year-2027/kalam-river-640.webp", large: "/new-year-2027/kalam-river-1600.webp" },
+    cover: "/new-year-2027/kalam-river-1600.webp",
     title: "Swat & Kalam Valley Tour",
     location: "Swat Valley, KPK",
     duration: "3 Days / 2 Nights",
     groupSize: "20 - 22 People",
-    price: "PKR 18,500",
+    price: 18500,
     rating: 4.9,
     reviewsCount: 29,
-    heroImage: swatImg,
+    poster: swatImg,
 
     pdfUrl: "/pdfs/3DaysSwatKalamMalamjabba.pdf",
 
@@ -104,13 +121,18 @@ export const toursData = [
   {
     id: 3,
     slug: "kashmir",
+    name: "Kashmir",
+    days: 3,
+    departure: "Departures: Mon & Thu Night",
+    photo: { small: "/photos/img-1873-sm.webp", large: "/photos/img-1873-lg.webp" },
+    cover: "/photos/hero-village-lg.webp",
     title: "Neelum Valley Kashmir Tour",
     location: "Azad Kashmir",
     duration: "3 Days / 2 Nights",
-    price: "PKR 18,500",
+    price: 18500,
     rating: 4.9,
     reviewsCount: 51,
-    heroImage: kashmirImg,
+    poster: kashmirImg,
 
     pdfUrl: "/pdfs/3DaysKashmir&Arankel.pdf",
 
@@ -143,15 +165,20 @@ export const toursData = [
   {
     id: 4,
     slug: "kumrat-jhazbanda",
+    name: "Kumrat & Jhazbanda",
+    days: 4,
+    departure: "Departures: Wed Night",
+    photo: { small: "/photos/img-1829-sm.webp", large: "/photos/img-1829-lg.webp" },
     title: "Kumrat Valley & Jhazbanda Meadows",
     location: "Upper Dir, KPK",
     duration: "4 Days / 3 Nights",
-    price: "PKR 25,000",
+    price: 25000,
     rating: 4.7,
     reviewsCount: 22,
-    heroImage: kumratImg,
+    poster: kumratImg,
 
-    pdfUrl: "/pdfs/4DaysKumratJhazbanda.pdf",
+    // This PDF is not in public/pdfs yet. Add the file, then remove the // below.
+    // pdfUrl: "/pdfs/4DaysKumratJhazbanda.pdf",
 
     overview:
       "Trek into untouched alpine wilderness, Katora Lake and dense pine forests.",
@@ -182,13 +209,17 @@ export const toursData = [
   {
     id: 5,
     slug: "hunza-khunjrab-pass",
+    name: "Hunza & Khunjrab Pass",
+    days: 5,
+    departure: "Departures: Tue & Fri Night",
+    photo: { small: "/photos/img-1350-sm.webp", large: "/photos/img-1350-lg.webp" },
     title: "Hunza Valley & Khunjerab Pass",
     location: "Hunza, Gilgit-Baltistan",
     duration: "5 Days / 4 Nights",
-    price: "PKR 29,000",
+    price: 29000,
     rating: 5.0,
     reviewsCount: 68,
-    heroImage: hunzaImg,
+    poster: hunzaImg,
     coupleSurcharge: 7000,
     pdfUrl: "/pdfs/5DaysHunza&ChinaBoarder.pdf",
 
@@ -217,13 +248,17 @@ export const toursData = [
   {
     id: 6,
     slug: "fairy-meadows",
+    name: "Fairy Meadows",
+    days: 5,
+    departure: "Departures: Tue & Fri Night",
+    photo: { small: "/photos/meadows.webp", large: "/photos/meadows.webp" },
     title: "Fairy Meadows & Nanga Parbat",
     location: "Diamer, Gilgit-Baltistan",
     duration: "5 Days / 4 Nights",
-    price: "PKR 29,000",
+    price: 29000,
     rating: 4.9,
     reviewsCount: 45,
-    heroImage: fairyMeadowsImg,
+    poster: fairyMeadowsImg,
     coupleSurcharge: 7000,
     pdfUrl: "/pdfs/5Days-FairyMeadows,Naran&NangaParbat.pdf",
 
@@ -251,17 +286,20 @@ export const toursData = [
   {
     id: 7,
     slug: "skardu-valley",
+    name: "Skardu Valley",
+    days: 6,
+    departure: "Departures: Thu Night",
+    photo: { small: "/photos/img-6577-sm.webp", large: "/photos/img-6577-lg.webp" },
     title: "Skardu Wilderness Expedition",
     location: "Skardu, Gilgit-Baltistan",
     duration: "6 Days / 5 Nights",
-    price: "PKR 36,000",
+    price: 36000,
     rating: 5.0,
     reviewsCount: 38,
-    heroImage: skarduImg,
+    poster: skarduImg,
     coupleSurcharge: 10000,
-    // Note: Ensure you have 'skardu-expedition-itinerary.pdf' inside public/pdfs folder,
-    // or update this filename to match what is physically in your public/pdfs folder.
-    pdfUrl: "/pdfs/skardu-expedition-itinerary.pdf",
+    // This PDF is not in public/pdfs yet. Add the file, then remove the // below.
+    // pdfUrl: "/pdfs/skardu-expedition-itinerary.pdf",
 
     overview:
       "Discover Shangrila Lake, Shigar Fort, Upper Kachura Lake, Cold Desert, and Deosai Plains.",
@@ -288,13 +326,17 @@ export const toursData = [
   {
     id: 8,
     slug: "hunza-skardu",
+    name: "Hunza & Skardu",
+    days: 8,
+    departure: "Departures: Fri Night",
+    photo: { small: "/photos/camp.webp", large: "/photos/camp.webp" },
     title: "Grand Hunza & Skardu Combined Tour",
     location: "Gilgit-Baltistan",
     duration: "8 Days / 7 Nights",
-    price: "PKR 44,000",
+    price: 44000,
     rating: 5.0,
     reviewsCount: 74,
-    heroImage: hunzaSkarduImg,
+    poster: hunzaSkarduImg,
     coupleSurcharge: 9000,
     pdfUrl: "/pdfs/8DaysHunza&SkarduValley.pdf",
 
@@ -321,3 +363,7 @@ export const toursData = [
     },
   },
 ];
+
+// A couple pays for two people plus the private room.
+export const coupleExtra = (tour) => tour.coupleSurcharge ?? 5000;
+export const couplePrice = (tour) => tour.price * 2 + coupleExtra(tour);

@@ -1,424 +1,82 @@
-/* 1. Main Page Container */
-.tour-detail-page {
-  background: var(--cream-1, #fbfaf8);
-  color: var(--ink, #0c211e);
-  min-height: 100vh;
-  padding-bottom: 90px;
-}
+.tour-banner h1 { max-width: 11em; font-size: clamp(40px, 6.6vw, 96px); }
+.tour-banner .btn-row { margin-top: 28px; }
+.tour-place { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--gold); font-weight: 500; font-size: 19px; }
+.not-found { padding: calc(var(--header-h, 100px) + 90px) 0 200px; }
+.not-found p { margin: 14px 0 26px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* 2. Hero Banner Adjustment */
-.tour-banner {
-padding: calc(var(--header-h, 100px) + 20px) 24px 80px !important;
-  background-size: cover;
-  background-position: center;
-  color: #ffffff !important;
-  text-align: left;
-  position: relative;
-  margin-bottom: 0px;
-}
+.tour-grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: clamp(32px, 5vw, 68px); align-items: start; padding: 36px 0 calc(var(--gap) + clamp(44px, 8vw, 120px)); }
+.tour-side { position: sticky; top: calc(var(--header-h, 100px) + 16px); margin-top: clamp(-150px, -10vw, 0px); z-index: 3; }
+.tour-main { display: grid; gap: clamp(44px, 6vw, 72px); }
+.tour-main h2 { font-size: clamp(32px, 3.6vw, 46px); }
+.tour-main h3 { margin: 26px 0 14px; }
 
-.banner-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-}
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 22px 12px 22px 0; }
+.facts .icon { grid-row: span 2; margin-top: 4px; color: var(--badge-brown); }
+.facts dt { font-size: 16px; color: var(--text-muted); }
+.facts dd { font-size: 19px; font-weight: 500; line-height: 1.25; }
 
-.location-badge {
-  background: var(--gold, #e6c182);
-  color: #051a17;
-  font-family: "Baloo 2", sans-serif;
-  font-weight: 700;
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 13px;
-  display: inline-block;
-  margin-bottom: 10px;
-}
+.tour-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); gap: 36px; align-items: start; }
+.tour-overview p { margin-top: 14px; font-size: 19px; }
+.tour-overview img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+.ticks li { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.ticks .icon { width: 24px; height: 24px; margin-top: 1px; color: var(--badge-brown); }
 
-.banner-title {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 42px;
-  font-weight: 800;
-  color: #ffffff !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-  margin: 10px 0 16px;
-  line-height: 1.2;
-}
+.cities { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+.cities::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; border-top: 2px dashed var(--gold-dark); }
+.cities li { position: relative; font: 500 21px var(--display); }
+.cities .icon { display: block; width: 48px; height: 48px; padding: 12px; margin-bottom: 10px; border-radius: 50%; background: var(--ink); color: var(--gold); box-shadow: 0 0 0 6px var(--cream); }
+.services div { display: grid; grid-template-columns: 52px minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--line); }
+.services .icon { grid-row: span 2; color: var(--badge-brown); margin-top: 6px; }
+.services dt { color: var(--text-muted); font-size: 16px; }
+.services dd { font-size: 19px; font-weight: 500; line-height: 1.3; }
 
-.banner-meta {
-  display: flex;
-  gap: 20px;
-  font-family: "Quicksand", sans-serif;
-  color: #e2e8f0 !important;
-  font-size: 15px;
-  font-weight: 600;
-}
+.in-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
+.in-out h3, .notes h3, .pdf h3 { margin-top: 0; }
+.notes { padding: clamp(22px, 3vw, 34px); border-radius: 10px; background: var(--sand); }
+.notes ul { list-style: disc; padding-left: 20px; display: grid; gap: 8px; }
+.notes li::marker { color: var(--badge-brown); }
+.pdf { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; padding: clamp(22px, 3vw, 34px); border-radius: 10px; background: var(--ink); color: #fff; }
+.pdf > .icon { width: 44px; height: 44px; color: var(--gold); }
+.pdf > div:nth-child(2) { flex: 1 1 260px; }
+.pdf h3 { margin-bottom: 4px; }
+.pdf p { color: var(--sand); }
 
-/* Single Tour Image Card Styling (Replaced Carousel) */
-.tour-image-card-section {
-  background: #ffffff;
-  border-radius: 18px;
-  margin-bottom: 30px;
-  border: 1px solid rgba(5, 26, 23, 0.08);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
-}
+/* Booking card */
+.pass-price > span:first-child { color: var(--text-muted); }
+.pass-price p { margin-top: 2px; font-size: 38px; line-height: 1.15; }
+.pass-price .price-now { font-weight: 600; letter-spacing: -.01em; }
+.pass-price .price-now small, .pass-price small { font-size: 17px; font-weight: 400; color: var(--text-muted); }
+.pass-price .price-old { font-size: 20px; }
+.rooms { border: 0; display: grid; gap: 8px; }
+.rooms label { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 14px; border: 1.5px solid #d3cdc0; border-radius: 8px; line-height: 1.25; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.rooms label.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fbf4e6; }
+.rooms label:focus-within { outline: 3px solid var(--gold-dark); outline-offset: 2px; }
+.rooms input { width: 20px; height: 20px; flex: none; accent-color: var(--ink); }
+.rooms .price { flex: none; margin-left: auto; flex-direction: column; align-items: flex-end; }
+.pass-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; }
+.stepper input { border-radius: 0; border-inline: 0; padding-inline: 0; text-align: center; }
+.stepper button { border: 1.5px solid #d3cdc0; background: #fff; font-size: 22px; cursor: pointer; }
+.stepper button:first-child { border-radius: 8px 0 0 8px; }
+.stepper button:last-child { border-radius: 0 8px 8px 0; }
+.stepper button:hover:enabled { background: var(--sand); }
+.stepper button:disabled { color: #a9a294; cursor: default; }
+.pass-note { font-size: 15px; color: var(--badge-brown); }
+.pass-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px; padding: 14px 0; border-block: 1px dashed #b5ad9f; }
+.pass-total .price { font-size: 25px; }
+.pass-total > small { flex-basis: 100%; font-weight: 600; color: #0b7a3b; }
 
-.tour-single-image-wrapper {
-  width: 100%;
-  height: auto; /* Perfect post/card height */
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000000;
+@media (max-width: 1080px) {
+  .tour-grid { grid-template-columns: minmax(0, 1fr); }
+  .tour-side { position: static; margin: 0; max-width: 560px; }
 }
-
-.tour-featured-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* Ensures image fits cleanly without distortion */
-  display: block;
-}
-
-/* Grid Layout */
-.tour-content-grid {
-  display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 30px;
-  max-width: 1200px;
-  margin-top: 40px !important;
-  padding: 0 20px;
-  position: relative;
-  z-index: 2;
-}
-
-.detail-section {
-  background: #ffffff;
-  padding: 32px;
-  border-radius: 18px;
-  margin-bottom: 24px;
-  border: 1px solid rgba(5, 26, 23, 0.08);
-}
-
-.detail-section h2 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 26px;
-  color: #051a17;
-  margin-bottom: 16px;
-}
-
-.highlights-list {
-  list-style: none;
-  padding: 0;
-}
-
-.highlights-list li {
-  font-family: "Quicksand", sans-serif;
-  font-size: 15px;
-  padding: 8px 0;
-  color: #4a5553;
-}
-
-/* Tour Info Details (Departures, Services, Notes) */
-.tour-info-block {
-  margin-bottom: 20px;
-}
-
-.tour-info-block h3 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 18px;
-  color: #051a17;
-  margin-bottom: 10px;
-}
-
-.badge-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.info-badge {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.services-list {
-  list-style: none;
-  padding: 0;
-  font-family: "Quicksand", sans-serif;
-  font-size: 14.5px;
-  color: #4a5553;
-}
-
-.services-list li {
-  padding: 6px 0;
-  border-bottom: 1px dashed #eee;
-}
-
-.important-notes-box {
-  background: #fffbeb;
-  border: 1px solid #fef3c7;
-  border-radius: 10px;
-  padding: 16px;
-  margin-top: 20px;
-}
-
-.important-notes-box h3 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 17px;
-  color: #b45309;
-  margin-bottom: 8px;
-}
-
-.important-notes-box ul {
-  list-style: none;
-  padding: 0;
-  font-family: "Quicksand", sans-serif;
-  font-size: 14px;
-  color: #78350f;
-}
-
-.important-notes-box li {
-  padding: 4px 0;
-}
-
-.grid-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.inc-list,
-.exc-list {
-  list-style: none;
-  padding: 0;
-  font-family: "Quicksand", sans-serif;
-  font-size: 14px;
-}
-
-/* Sidebar & Booking Form Styles */
-.booking-card {
-  position: sticky;
-top: calc(var(--header-h, 100px) + 16px);
-  background: #ffffff;
-  border-radius: 20px;
-  padding: 26px;
-  box-shadow: 0 10px 30px rgba(5, 26, 23, 0.08);
-  border: 1px solid rgba(5, 26, 23, 0.08);
-}
-
-.price-header {
-  margin-bottom: 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #eee;
-}
-
-.price-label {
-  font-size: 13px;
-  color: #71807d;
-}
-
-.price-val {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 30px;
-  color: #051a17;
-  margin: 2px 0 0;
-}
-
-.price-val > span:last-child {
-  white-space: nowrap;
-  font-size: 14px;
-  color: #71807d;
-}
-
-.form-group {
-  margin-bottom: 14px;
-}
-
-.form-group label {
-  display: block;
-  font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  font-family: "Quicksand", sans-serif;
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
-.calculated-price-box {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin: 18px 0;
-  text-align: center;
-}
-
-.calculated-price-box span {
-  font-size: 12px;
-  color: #166534;
-  font-weight: 600;
-}
-
-.calculated-price-box h4 {
-  font-family: "Baloo 2", sans-serif;
-  font-size: 24px;
-  color: #00c853;
-  margin: 4px 0 0;
-}
-
-.calculated-price-box small {
-  display: block;
-  font-size: 11px;
-  color: #666;
-  margin-top: 4px;
-}
-
-.btn-book {
-  width: 100%;
-  padding: 14px;
-  background: #00c853;
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-family: "Quicksand", sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.btn-book:hover {
-  background: #00a843;
-}
-
-.booking-success {
-  text-align: center;
-  padding: 10px 0;
-}
-
-.btn-book-again {
-  background: transparent;
-  border: 1px solid #00c853;
-  color: #00c853;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-@media (max-width: 992px) {
-  .tour-content-grid {
-    grid-template-columns: 1fr;
-  }
-  .banner-title {
-    font-size: 32px;
-  }
-  .grid-split {
-    grid-template-columns: 1fr;
-  }
-  
-  /* Mobile Image Fix: Height auto kardi hai taaki image poori aur original shape mein dikhe */
-  .tour-single-image-wrapper {
-    height: auto !important;
-    max-height: auto !important;
-  }
-  
-  .tour-featured-image {
-    width: 100% !important;
-    height: auto !important;
-    object-fit: contain !important; /* Image ka koi bhi hissa kate ga nahi */
-  }
-}
-/* PDF Popup Modal CSS Styles */
-.pdf-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
-  animation: fadeIn 0.3s ease;
-}
-
-.pdf-modal-container {
-  background: #ffffff;
-  width: 100%;
-  max-width: 850px;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-direction: column;
-}
-
-.pdf-modal-header {
-  background: #051a17;
-  color: #ffffff;
-  padding: 15px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pdf-modal-header h3 {
-  margin: 0;
-  font-family: "Baloo 2", sans-serif;
-  font-size: 18px;
-}
-
-.pdf-close-btn {
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.pdf-close-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.pdf-iframe-wrapper {
-  background: #f0f0f0;
-  width: 100%;
-  height: 550px;
-}
-
-.pdf-iframe-wrapper iframe {
-  border: none;
-  width: 100%;
-  height: 100%;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@media (max-width: 700px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div { padding: 13px 0; }
+  .facts div + div { border-top: 1px solid var(--line); }
+  .tour-overview, .in-out { grid-template-columns: minmax(0, 1fr); }
+  .cities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .cities::before { display: none; }
 }

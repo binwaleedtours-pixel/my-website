@@ -1,0 +1,20 @@
+.tile { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #1d4640; cursor: zoom-in; }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+.tile:hover img { transform: scale(1.05); }
+.tile:focus-visible { outline-offset: -4px; }
+
+.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: rgba(5, 26, 23, .97); color: #fff; }
+.viewer figure { height: 100%; padding: 64px 16px 16px; display: grid; justify-items: center; align-content: center; gap: 12px; pointer-events: none; }
+.viewer img { height: min(100vh - 130px, 1100px); width: auto; max-width: 100%; object-fit: cover; border-radius: 4px; background-size: cover; animation: fade .4s; }
+.viewer figcaption { font-variant-numeric: tabular-nums; opacity: .8; }
+.viewer button { position: absolute; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4); background: rgba(5, 26, 23, .7); color: #fff; cursor: pointer; transition: background-color .2s, color .2s; }
+.viewer button:hover { background: var(--gold); color: var(--green-deep); }
+.viewer-prev { left: 14px; top: calc(50% - 26px); }
+.viewer-next { right: 14px; top: calc(50% - 26px); }
+.viewer-close { right: 14px; top: 10px; }
+
+@media (max-width: 700px) {
+  .viewer-prev, .viewer-next { top: auto; bottom: 14px; }
+  .viewer figure { padding-bottom: 84px; }
+  .viewer img { height: auto; width: 100%; max-height: calc(100vh - 170px); }
+}

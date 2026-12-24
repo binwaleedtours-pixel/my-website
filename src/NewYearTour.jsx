@@ -10,6 +10,7 @@ import {
   gallery, reasons, faqs, img, whatsappLink,
 } from "./data/newYearTour";
 import { DiscountBadge, Price } from "./Price";
+import Snow from "./Snow";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -102,47 +103,6 @@ function Fireworks() {
       ))}
     </svg>
   );
-}
-
-// Light snowfall. Stops when off screen, in a background tab, or with reduced motion.
-function Snow() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const ctx = canvas.getContext("2d");
-    let w = 0, h = 0, raf = 0, flakes = [];
-    const size = () => {
-      w = canvas.width = canvas.offsetWidth;
-      h = canvas.height = canvas.offsetHeight;
-      flakes = Array.from({ length: Math.min(90, Math.round(w / 12)) }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2.2, p: Math.random() * 6,
-      }));
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,.8)";
-      for (const f of flakes) {
-        f.y += f.r * 0.32;
-        f.x += Math.sin(f.y / 60 + f.p) * 0.35;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    size();
-    const ro = new ResizeObserver(size);
-    ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (e.isIntersecting) raf = requestAnimationFrame(draw);
-    });
-    io.observe(canvas);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
-  }, []);
-  return <canvas className="ny-snow" ref={ref} aria-hidden="true" />;
 }
 
 function Badge() {
@@ -375,7 +335,7 @@ export default function NewYearTour() {
             <img src="/new-year-2027/hero-1280.webp" srcSet="/new-year-2027/hero-1280.webp 1280w, /new-year-2027/hero-2000.webp 2000w" sizes="100vw" alt="Snow-covered peaks above a deep valley in Kalam" width="2000" height="986" fetchPriority="high" />
           </picture>
           <Fireworks />
-          <Snow />
+          <Snow className="ny-snow" />
           <div className="ny-wrap ny-hero-in">
             <div className="ny-hero-copy">
               <h1 id="ny-h1">NEW YEAR SPECIAL <span>2027</span></h1>

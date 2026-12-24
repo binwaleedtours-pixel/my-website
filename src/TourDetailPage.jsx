@@ -1,494 +1,222 @@
-import React, { useState, useLayoutEffect } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { toursData } from "./data/toursData";
+import { coupleExtra, couplePrice, toursData } from "./data/toursData";
 import { discountPercent, finalPrice } from "./config/discount";
+import { whatsappUrl } from "./config/contact";
 import { DiscountBadge, Price } from "./Price";
+import { Icon, Page, Ridge, WhatsAppIcon } from "./shared";
 import "./TourDetailPage.css";
 
-// Yahan apni Banner.png file ko import karein
-import bannerImg from "./assets/Banner.png";
+const SINGLE = "Single / Group Sharing";
+const COUPLE = "Couple (Private Room)";
+const MAX_PERSONS = 50;
 
-function TourDetailPage() {
-  const { slug } = useParams();
+/* ---------- Booking form: works out the price and opens WhatsApp ---------- */
+function BookingForm({ tour }) {
+  const [form, setForm] = useState({ name: "", travelDate: "", destination: tour.title, persons: "1", roomType: SINGLE });
+  const [sent, setSent] = useState(false);
 
-  // Find tour by slug
-  const tour = toursData?.find(
-    (item) => item.slug.toLowerCase().trim() === slug?.toLowerCase().trim()
-  );
+  const isCouple = form.roomType === COUPLE;
+  const minPersons = isCouple ? 2 : 1;
+  const persons = Math.max(Number(form.persons) || 0, minPersons);
 
-  // Form State
-  const [formData, setFormData] = useState({
-    name: "",
-    travelDate: "",
-    destination: tour?.title || "",
-    persons: "1",
-    roomType: "Single / Group Sharing",
-  });
+  // Discount src/config/siteConfig.js se ON / OFF hota hai
+  const originalTotal = tour.price * persons + (isCouple ? coupleExtra(tour) : 0);
+  const total = finalPrice(originalTotal);
+  const saved = originalTotal - total;
 
-  const [bookingStatus, setBookingStatus] = useState(false);
+  const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
+  const setPersons = (n) => update("persons", String(Math.min(Math.max(n, minPersons), MAX_PERSONS)));
+  const setRoom = (roomType) => {
+    const atLeast = roomType === COUPLE ? 2 : 1;
+    setForm((f) => ({ ...f, roomType, persons: String(Math.max(Number(f.persons) || 0, atLeast)) }));
+  };
 
-  // ---------- Header ki asli height (announcement bar + navbar) ----------
-  // Banner ka text aur sticky booking card header ke peeche na chhupe,
-  // is liye header ki height yahin se naap li jati hai.
-  const [headerH, setHeaderH] = useState(100);
+  const submit = (e) => {
+    e.preventDefault();
+    const message = [
+      "👋 *NEW TOUR BOOKING INQUIRY*",
+      "",
+      `📍 *Tour:* ${form.destination || tour.title}`,
+      `👤 *Name:* ${form.name}`,
+      `📅 *Travel Date:* ${form.travelDate}`,
+      `👥 *Persons:* ${persons} Person(s)`,
+      `🛌 *Stay Type:* ${form.roomType}`,
+      ...(saved > 0 ? [`🎁 *Discount:* ${discountPercent}% OFF (Saved PKR ${saved.toLocaleString("en-US")})`] : []),
+      `💵 *Total Price:* PKR ${total.toLocaleString("en-US")}`,
+      "",
+      "Please confirm availability!",
+    ].join("\n");
+    setSent(true);
+    window.open(whatsappUrl(message), "_blank", "noopener");
+  };
 
-  useLayoutEffect(() => {
-    const header = document.querySelector("header");
-    if (!header) return;
-
-    const measure = () => {
-      let h = 0;
-      header
-        .querySelectorAll(".announcement-bar, .nav-wrap")
-        .forEach((p) => {
-          h += p.offsetHeight;
-        });
-      if (!h) h = header.offsetHeight;
-      setHeaderH(h);
-    };
-
-    measure();
-
-    // Bar close karne, resize ya logo load hone par dobara naapo
-    const ro = new ResizeObserver(measure);
-    ro.observe(header);
-    header
-      .querySelectorAll(".announcement-bar, .nav-wrap")
-      .forEach((p) => ro.observe(p));
-
-    window.addEventListener("resize", measure);
-    window.addEventListener("load", measure);
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("load", measure);
-    };
-  }, []);
-
-  // Single Main Image for Tour Card
-  const mainTourImage =
-    tour?.heroImage ||
-    tour?.image ||
-    "https://images.unsplash.com/photo-1596895111956-bf1cf0599ce5?q=80&w=1000&auto=format&fit=crop";
-
-  if (!tour) {
+  if (sent) {
     return (
-      <div style={{ padding: "100px 20px", textAlign: "center" }}>
-        <h2>Tour Not Found ❌</h2>
-        <p>
-          Searched URL Slug: <strong>"{slug}"</strong>
-        </p>
-        <p>Yeh package humare database/toursData.js mein nahi mila.</p>
-        <Link to="/" style={{ color: "#00c853", fontWeight: "bold" }}>
-          ← Back to Home / Tours
-        </Link>
+      <div className="pass" id="book" role="status">
+        <h2>Opening WhatsApp...</h2>
+        <p>Your message is written and ready. Press send in WhatsApp and our team will reply.</p>
+        <button type="button" className="btn btn-green" onClick={() => setSent(false)}>Book Another Inquiry</button>
       </div>
     );
   }
 
-  const getNumericPrice = (priceStr) => {
-    if (!priceStr) return 0;
-    if (typeof priceStr === "number") return priceStr;
-    const num = priceStr.toString().replace(/[^0-9]/g, "");
-    return parseInt(num, 10) || 0;
-  };
+  return (
+    <form className="pass" id="book" onSubmit={submit}>
+      <div className="pass-price">
+        <span>Starting From</span> <DiscountBadge />
+        <p><Price amount={tour.price} /> <small>/ person</small></p>
+      </div>
 
-  // ---------- Price Calculation (with Discount) ----------
-  const unitPrice = getNumericPrice(tour.price);
+      <fieldset className="rooms">
+        <legend className="sr-only">Booking / Room Type</legend>
+        {[[SINGLE, tour.price], [COUPLE, couplePrice(tour)]].map(([type, price]) => (
+          <label key={type} className={form.roomType === type ? "is-on" : ""}>
+            <input type="radio" name="roomType" checked={form.roomType === type} onChange={() => setRoom(type)} />
+            <span>{type}</span>
+            <Price amount={price} />
+          </label>
+        ))}
+      </fieldset>
 
-  const minPersons = formData.roomType === "Couple (Private Room)" ? 2 : 1;
-  const persons = Math.max(Number(formData.persons) || 0, minPersons);
+      <label className="field">
+        <span>Full Name</span>
+        <input type="text" name="name" autoComplete="name" placeholder="Your Name" value={form.name} onChange={(e) => update("name", e.target.value)} required />
+      </label>
+      <label className="field">
+        <span>Destination</span>
+        <input type="text" name="destination" value={form.destination} onChange={(e) => update("destination", e.target.value)} required />
+      </label>
+      <div className="pass-two">
+        <label className="field">
+          <span>Travel Date</span>
+          <input type="date" name="travelDate" value={form.travelDate} onChange={(e) => update("travelDate", e.target.value)} required />
+        </label>
+        <div className="field">
+          <label htmlFor="persons">Persons</label>
+          <div className="stepper">
+            <button type="button" onClick={() => setPersons(persons - 1)} disabled={persons <= minPersons} aria-label="One person less">−</button>
+            <input
+              id="persons" type="text" inputMode="numeric" value={form.persons} required
+              onChange={(e) => update("persons", e.target.value.replace(/\D/g, "").slice(0, 2))}
+              onBlur={() => setPersons(Number(form.persons) || 0)}
+            />
+            <button type="button" onClick={() => setPersons(persons + 1)} disabled={persons >= MAX_PERSONS} aria-label="One person more">+</button>
+          </div>
+        </div>
+      </div>
+      {isCouple && <p className="pass-note">Couple package requires minimum 2 persons. Includes Couple Private Room.</p>}
 
-  const coupleRate = tour.coupleSurcharge ?? 5000; // tour mein na ho to default 5000
-  const coupleSurcharge =
-    formData.roomType === "Couple (Private Room)" ? coupleRate : 0;
+      <div className="pass-total" aria-live="polite">
+        <span>Total Calculated Price</span>
+        <Price amount={originalTotal} />
+        {saved > 0 && <small>You save PKR {saved.toLocaleString("en-US")} ({discountPercent}% off)</small>}
+      </div>
+      <button type="submit" className="btn btn-wa"><WhatsAppIcon /> Book via WhatsApp</button>
+    </form>
+  );
+}
 
-  // Discount src/config/siteConfig.js se ON / OFF hota hai
-  const originalTotal = unitPrice * persons + coupleSurcharge;
-  const totalPrice = finalPrice(originalTotal);
-  const savedAmount = originalTotal - totalPrice;
+function List({ items, icon }) {
+  return <ul className="ticks">{items?.map((item) => <li key={item}><Icon name={icon} /> {item}</li>)}</ul>;
+}
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+function TourDetailPage() {
+  const { slug } = useParams();
+  const tour = toursData.find((t) => t.slug === slug?.toLowerCase().trim());
 
-    if (name === "roomType") {
-      if (value === "Couple (Private Room)") {
-        setFormData((prev) => ({
-          ...prev,
-          roomType: value,
-          persons: Number(prev.persons) < 2 ? "2" : prev.persons,
-        }));
-      } else {
-        setFormData((prev) => ({
-          ...prev,
-          roomType: value,
-        }));
-      }
-    } else if (name === "persons") {
-      // Sirf digits allow, khali bhi chhor sakte hain taake aaram se type ho
-      const digits = value.replace(/[^0-9]/g, "").slice(0, 2);
-      setFormData((prev) => ({ ...prev, persons: digits }));
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
-  };
+  if (!tour) {
+    return (
+      <Page className="not-found">
+        <div className="wrap">
+          <h1>Tour Not Found</h1>
+          <p>We could not find this tour. See all our tours instead.</p>
+          <Link to="/OurTour" className="btn btn-green">Our Tours <Icon name="arrow" /></Link>
+        </div>
+      </Page>
+    );
+  }
 
-  // Field se bahar nikalte hi value min (1 ya 2) aur max (50) ke andar kar do
-  const handlePersonsBlur = () => {
-    const fixed = Math.min(Math.max(Number(formData.persons) || 0, minPersons), 50);
-    setFormData((prev) => ({ ...prev, persons: String(fixed) }));
-  };
-
-  const handleBookingSubmit = (e) => {
-    e.preventDefault();
-    const whatsappNumber = "+923028908761";
-
-    const message =
-      `👋 *NEW TOUR BOOKING INQUIRY*%0A%0A` +
-      `📍 *Tour:* ${encodeURIComponent(formData.destination || tour.title)}%0A` +
-      `👤 *Name:* ${encodeURIComponent(formData.name)}%0A` +
-      `📅 *Travel Date:* ${encodeURIComponent(formData.travelDate)}%0A` +
-      `👥 *Persons:* ${persons} Person(s)%0A` +
-      `🛌 *Stay Type:* ${encodeURIComponent(formData.roomType)}%0A` +
-      (savedAmount > 0
-        ? `🎁 *Discount:* ${discountPercent}%25 OFF (Saved PKR ${savedAmount.toLocaleString()})%0A`
-        : "") +
-      `💵 *Total Price:* PKR ${totalPrice.toLocaleString()}%0A%0A` +
-      `Please confirm availability!`;
-
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
-    setBookingStatus(true);
-    window.open(whatsappUrl, "_blank");
-  };
+  const { departures, services, importantNotes } = tour.tourDetails;
+  // The "see the PDF" note is left out while a tour has no PDF
+  const notes = importantNotes.filter((n) => tour.pdfUrl || !n.includes("PDF"));
+  const facts = [
+    { icon: "clock", label: "Duration", value: tour.duration },
+    { icon: "people", label: "Group size", value: tour.groupSize || "20 - 22 People" },
+    { icon: "star", label: "Rating", value: `${tour.rating.toFixed(1)} (${tour.reviewsCount} reviews)` },
+  ];
 
   return (
-    <div
-      className="tour-detail-page"
-      style={{ "--header-h": `${headerH}px` }}
-    >
-      {/* Tour Banner */}
-      <div
-        className="tour-banner"
-        style={{
-          backgroundImage: `linear-gradient(rgba(5, 26, 23, 0.75), rgba(5, 26, 23, 0.85)), url(${bannerImg})`,
-        }}
-      >
-        <div className="container banner-inner">
-          <span className="location-badge">📍 {tour.location || "Pakistan"}</span>
-          <h1 className="banner-title">{tour.title}</h1>
-          <div className="banner-meta">
-            <span>⏱️ {tour.duration}</span>
-            <span>👥 {tour.groupSize || "20-22 People"}</span>
-            <span>
-              ⭐ {tour.rating || "4.9"} ({tour.reviewsCount || 29} reviews)
-            </span>
+    <Page>
+      <section className="banner tour-banner on-photo">
+        <img className="banner-photo" src={tour.cover || "/photos/banner-lg.webp"} alt="" fetchPriority="high" />
+        <div className="wrap banner-in">
+          <p className="tour-place"><Icon name="pin" /> {tour.location}</p>
+          <h1>{tour.title}</h1>
+          <div className="btn-row">
+            <a href="#book" className="btn btn-gold">Book Now</a>
+            {tour.pdfUrl && <a href={tour.pdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line">Complete Tour Itinerary</a>}
           </div>
         </div>
-      </div>
+        <Ridge />
+      </section>
 
-      {/* Main Content Layout */}
-      <div className="container tour-content-grid">
-        <div className="tour-main-details">
-          <section className="tour-image-card-section">
-            <div className="tour-single-image-wrapper">
-              <img
-                src={mainTourImage}
-                alt={tour.title}
-                className="tour-featured-image"
-              />
+      <div className="wrap tour-grid">
+        <div className="tour-main">
+          <dl className="facts" data-show>
+            {facts.map((f) => <div key={f.label}><Icon name={f.icon} /><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+
+          <section className="tour-overview">
+            <div data-show>
+              <h2>Overview</h2>
+              <p>{tour.overview}</p>
+              <h3>Highlights</h3>
+              <List items={tour.highlights} icon="peak" />
             </div>
+            <img src={tour.poster} alt={`${tour.name} tour poster`} width="1080" height="1350" loading="lazy" data-show="photo" />
           </section>
 
-          <section className="detail-section">
-            <h2>Overview</h2>
-            <p>{tour.overview}</p>
+          <section>
+            <h2 data-show>About This Tour</h2>
+            <h3 data-show>Departure Cities</h3>
+            <ul className="cities">{departures.map((c) => <li key={c} data-show><Icon name="pin" />{c}</li>)}</ul>
+            <h3 data-show>Services Included</h3>
+            <dl className="services">
+              <div data-show><Icon name="hotel" /><dt>Accommodation</dt><dd>{services.accommodation}</dd></div>
+              <div data-show><Icon name="meal" /><dt>Food</dt><dd>{services.food}</dd></div>
+              <div data-show><Icon name="bus" /><dt>Transportation</dt><dd>{services.transportation}</dd></div>
+            </dl>
           </section>
 
-          {tour.highlights && (
-            <section className="detail-section">
-              <h2>Highlights</h2>
-              <ul className="highlights-list">
-                {tour.highlights.map((item, idx) => (
-                  <li key={idx}>✓ {item}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {tour.tourDetails && (
-            <section className="detail-section">
-              <h2>About This Tour</h2>
-              <div className="tour-info-block">
-                <h3>🚀 Departure Cities</h3>
-                <div className="badge-grid">
-                  {tour.tourDetails.departures?.map((dep, idx) => (
-                    <span key={idx} className="info-badge">
-                      {dep}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="tour-info-block">
-                <h3>🛎️ Services Included</h3>
-                <ul className="services-list">
-                  <li>
-                    <strong>Accommodation:</strong>{" "}
-                    {tour.tourDetails.services?.accommodation}
-                  </li>
-                  <li>
-                    <strong>Food:</strong> {tour.tourDetails.services?.food}
-                  </li>
-                  <li>
-                    <strong>Transportation:</strong>{" "}
-                    {tour.tourDetails.services?.transportation}
-                  </li>
-                </ul>
-              </div>
-
-              {tour.tourDetails.importantNotes && (
-                <div className="important-notes-box">
-                  <h3>⚠️ Important Guidelines</h3>
-                  <ul>
-                    {tour.tourDetails.importantNotes.map((note, idx) => (
-                      <li key={idx}>• {note}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </section>
-          )}
-
-          <section className="detail-section grid-split">
-            <div>
-              <h3>What's Included</h3>
-              <ul className="inc-list">
-                {tour.included?.map((inc, i) => (
-                  <li key={i}>✅ {inc}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3>What's Excluded</h3>
-              <ul className="exc-list">
-                {tour.excluded?.map((exc, i) => (
-                  <li key={i}>❌ {exc}</li>
-                ))}
-              </ul>
-            </div>
+          <section className="in-out" data-show>
+            <div><h3>What's Included</h3><List items={tour.included} icon="check" /></div>
+            <div><h3>What's Excluded</h3><List items={tour.excluded} icon="close" /></div>
           </section>
 
-          {/* 📄 PDF Brochure Normal Open / Download Section */}
+          <section className="notes" data-show>
+            <h3>Important Guidelines</h3>
+            <ul>{notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          </section>
+
           {tour.pdfUrl && (
-            <section
-              className="detail-section pdf-download-box"
-              style={{
-                background: "#f9f9f9",
-                padding: "20px",
-                borderRadius: "8px",
-                border: "1px dashed #00c853",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "15px",
-                marginTop: "20px",
-              }}
-            >
+            <section className="pdf" data-show>
+              <Icon name="document" />
               <div>
-                <h3 style={{ margin: "0 0 5px 0", color: "#051a17" }}>
-                  📄 Complete Tour Itinerary
-                </h3>
-                <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
-                  View or download the detailed day-by-day plan brochure.
-                </p>
+                <h3>Complete Tour Itinerary</h3>
+                <p>View or download the detailed day-by-day plan brochure.</p>
               </div>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <a
-                  href={tour.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-download-pdf"
-                  style={{
-                    background: "#051a17",
-                    color: "#fff",
-                    padding: "10px 16px",
-                    borderRadius: "5px",
-                    textDecoration: "none",
-                    fontWeight: "bold",
-                    display: "inline-block",
-                    fontSize: "14px",
-                  }}
-                >
-                  Open PDF 👁️
-                </a>
-                <a
-                  href={tour.pdfUrl}
-                  download
-                  className="btn-download-pdf"
-                  style={{
-                    background: "#00c853",
-                    color: "#fff",
-                    padding: "10px 16px",
-                    borderRadius: "5px",
-                    textDecoration: "none",
-                    fontWeight: "bold",
-                    display: "inline-block",
-                    fontSize: "14px",
-                  }}
-                >
-                  Download 📥
-                </a>
+              <div className="btn-row">
+                <a href={tour.pdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-gold">Open PDF</a>
+                <a href={tour.pdfUrl} download className="btn btn-line">Download</a>
               </div>
             </section>
           )}
         </div>
 
-        {/* Sidebar Booking Form */}
-        <div className="tour-sidebar">
-          <div className="booking-card">
-            <div className="price-header">
-              <span className="price-label">Starting From</span>
-              <DiscountBadge />
-              <h3 className="price-val">
-                <Price amount={unitPrice} /> <span>/ person</span>
-              </h3>
-            </div>
-
-            {bookingStatus ? (
-              <div className="booking-success">
-                🎉 <h4>Opening WhatsApp...</h4>
-                <p>Aap ki booking inquiry redirect kar di gayi hai.</p>
-                <button
-                  onClick={() => setBookingStatus(false)}
-                  className="btn-book-again"
-                >
-                  Book Another Inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleBookingSubmit} className="booking-form">
-                <div className="form-group">
-                  <label>Full Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Your Name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Travel Date</label>
-                  <input
-                    type="date"
-                    name="travelDate"
-                    value={formData.travelDate}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Destination</label>
-                  <input
-                    type="text"
-                    name="destination"
-                    value={formData.destination || tour.title}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Booking / Room Type</label>
-                  <select
-                    name="roomType"
-                    value={formData.roomType}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="Single / Group Sharing">
-                      Single / Group Sharing
-                    </option>
-                    <option value="Couple (Private Room)">
-                      Couple (Private Room)
-                    </option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Number of Persons</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    name="persons"
-                    placeholder={`Min ${minPersons}, Max 50`}
-                    value={formData.persons}
-                    onChange={handleChange}
-                    onBlur={handlePersonsBlur}
-                    required
-                  />
-                  {formData.roomType === "Couple (Private Room)" && (
-                    <small
-                      style={{
-                        color: "#e6c182",
-                        fontSize: "11px",
-                        marginTop: "4px",
-                        display: "block",
-                      }}
-                    >
-                      *Couple package requires minimum 2 persons.
-                    </small>
-                  )}
-                </div>
-
-                <div className="calculated-price-box">
-                  <span>Total Calculated Price:</span>
-                  <h4>
-                    <Price amount={originalTotal} />
-                  </h4>
-                  {savedAmount > 0 && (
-                    <small
-                      style={{
-                        color: "#00c853",
-                        fontSize: "11.5px",
-                        fontWeight: "600",
-                        display: "block",
-                        marginTop: "4px",
-                      }}
-                    >
-                      🎁 You save PKR {savedAmount.toLocaleString()} (
-                      {discountPercent}% off)
-                    </small>
-                  )}
-                  {formData.roomType === "Couple (Private Room)" && (
-                    <small
-                      style={{
-                        color: "#00c853",
-                        fontSize: "11.5px",
-                        fontWeight: "600",
-                        display: "block",
-                        marginTop: "4px",
-                      }}
-                    >
-                      ✨ Includes Couple Private Room
-                    </small>
-                  )}
-                </div>
-
-                <button type="submit" className="btn-book">
-                  Book via WhatsApp 💬
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+        <aside className="tour-side"><BookingForm key={tour.slug} tour={tour} /></aside>
       </div>
-    </div>
+    </Page>
   );
 }
 

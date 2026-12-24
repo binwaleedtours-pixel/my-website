@@ -1,147 +1,121 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+import { Icon, Ridge } from "./shared";
 import { DiscountBadge, Price } from "./Price";
+import { couplePrice, toursData } from "./data/toursData";
 import "./Expeditions.css";
 
-import naranImg from "./tourImg/Naran.webp";
-import swatImg from "./tourImg/swat.webp";
-import kashmirImg from "./tourImg/Kashmir.webp";
-import kumratImg from "./tourImg/kumrat.webp";
-import hunzaImg from "./tourImg/hunza.webp";
-import fairyMeadowsImg from "./tourImg/fairymeadows.webp";
-import skarduImg from "./tourImg/skardu.webp";
-import hunzaSkarduImg from "./tourImg/hunzaskardu.webp";
+// Home page: a journey through six tours. The screen stays still while you
+// scroll, and each new valley rises over the last one behind a mountain skyline.
+const stops = toursData.slice(0, 6);
 
-const expeditionsData = [
-  { id: 1, slug: "naran-valley", title: "Naran Valley", image: naranImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 2, slug: "swat-valley", title: "Swat Valley", image: swatImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 3, slug: "kashmir", title: "Kashmir", image: kashmirImg, badge: "3 Days", departure: "Departures: Mon & Thu Night", price: "PKR 18,500", solo: "18,500", couple: "42,000" },
-  { id: 4, slug: "kumrat-jhazbanda", title: "Kumrat & Jhazbanda", image: kumratImg, badge: "4 Days", departure: "Departures: Wed Night", price: "PKR 25,000", solo: "25,000", couple: "55,000" },
-  { id: 5, slug: "hunza-khunjrab-pass", title: "Hunza & Khunjrab Pass", image: hunzaImg, badge: "5 Days", departure: "Departures: Tue & Fri Night", price: "PKR 29,000", solo: "29,000", couple: "65,000" },
-  { id: 6, slug: "fairy-meadows", title: "Fairy Meadows", image: fairyMeadowsImg, badge: "5 Days", departure: "Departures: Tue & Fri Night", price: "PKR 29,000", solo: "29,000", couple: "65,000" },
-  { id: 7, slug: "skardu-valley", title: "Skardu Valley", image: skarduImg, badge: "6 Days", departure: "Departures: Thu Night", price: "PKR 36,000", solo: "36,000", couple: "82,000" },
-  { id: 8, slug: "hunza-skardu", title: "Hunza & Skardu", image: hunzaSkarduImg, badge: "8 Days", departure: "Departures: Fri Night", price: "PKR 44,000", solo: "44,000", couple: "97,000" },
-];
+// Timing of the journey: every valley takes 1 to rise, then rests for REST.
+const REST = 0.7;
+const riseAt = (i) => 0.3 + i * (1 + REST);
 
-// "18,500" / "PKR 18,500" -> 18500
-const toNumber = (str) => parseInt(String(str).replace(/[^0-9]/g, ""), 10) || 0;
-
-/* Element viewport mein aate hi ek baar true ho jata hai */
-function useReveal(threshold = 0.15) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold, rootMargin: "0px 0px -60px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-
-  return [ref, shown];
-}
-
-function ExpCard({ exp, index }) {
-  const [ref, shown] = useReveal();
-
-  // Har row mein left -> right stagger (3 columns)
-  const delay = (index % 3) * 140;
-
-  return (
-    <div
-      ref={ref}
-      className={`exp-card ${shown ? "is-visible" : ""}`}
-      style={{ "--delay": `${delay}ms` }}
-    >
-      <Link to={`/tour/${exp.slug}`} className="exp-img-link">
-        <div className="exp-img">
-          <img src={exp.image} alt={exp.title} loading="lazy" />
-          <div className="exp-img-overlay" />
-          <span className="days-badge">{exp.badge}</span>
-          <DiscountBadge className="sale-badge" />
-          <span className="explore-pill">Explore Tour &rarr;</span>
-        </div>
-      </Link>
-
-      <div className="exp-body">
-        <Link to={`/tour/${exp.slug}`} className="exp-title-link">
-          <h4>{exp.title}</h4>
-        </Link>
-        <div className="exp-departure">{exp.departure}</div>
-        <div className="exp-divider"></div>
-
-        <div className="exp-price-row">
-          <span className="label">Starting from</span>
-          <span className="value">
-            <Price amount={toNumber(exp.solo)} />
-          </span>
-        </div>
-
-        <div className="exp-sub">
-          <span>
-            Solo: <Price amount={toNumber(exp.solo)} />
-          </span>
-          <span>
-            Couple: <Price amount={toNumber(exp.couple)} />
-          </span>
-        </div>
-
-        <div className="exp-actions">
-          <Link to={`/tour/${exp.slug}`} className="btn-exp-book">
-            <span>Book Now</span>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
+// The road at the bottom: how high each stop sits, in % of the road's height
+const heights = [70, 38, 58, 26, 48, 12];
+const stopX = (i) => 4 + i * 18.4;
+const roadLine = `M0 88 ${stops.map((_, i) => `L${stopX(i)} ${heights[i]}`).join(" ")} L100 34`;
 
 export default function Expeditions() {
-  const [headRef, headShown] = useReveal(0.3);
-  const [btnRef, btnShown] = useReveal(0.5);
+  const root = useRef(null);
+  const journey = useRef(null);
+  const [now, setNow] = useState(-1); // -1 is the opening title
+
+  useGSAP(() => {
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: 0.5 },
+        onUpdate: () => setNow(Math.floor((tl.time() - riseAt(0) - 0.6) / (1 + REST))),
+      });
+      gsap.utils.toArray(".scene").forEach((scene, i) => {
+        tl.fromTo(scene, { "--up": "125%" }, { "--up": "-4%", duration: 1 }, riseAt(i))
+          .fromTo(scene.querySelector(".scene-photo"), { scale: 1.25 }, { scale: 1, duration: 1 + REST }, riseAt(i))
+          .fromTo(scene.querySelector(".scene-text"), { y: 130 }, { y: 0, duration: 0.9, ease: "power1.out" }, riseAt(i) + 0.15);
+      });
+      tl.fromTo(".road-gold", { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: riseAt(6) - riseAt(0) }, riseAt(0) + 0.6);
+      tl.to(".road-title", { yPercent: -25, duration: 1 }, riseAt(0));
+      journey.current = tl;
+      return () => { journey.current = null; };
+    });
+  }, { scope: root });
+
+  // Scroll to one valley (road buttons and keyboard users)
+  const goTo = (i) => {
+    const tl = journey.current;
+    if (!tl) return;
+    const { start, end } = tl.scrollTrigger;
+    const part = (riseAt(i) + 1 + REST / 2) / tl.duration();
+    window.scrollTo({ top: start + part * (end - start), behavior: "smooth" });
+  };
 
   return (
-    <section className="expeditions" id="tours">
-      <div
-        ref={headRef}
-        className={`section-headings ${headShown ? "is-visible" : ""}`}
-      >
-        <h2>Featured Expeditions</h2>
-        <span className="heading-line" />
-        <p>
-          Curated itineraries designed to showcase alpine beauty. From swift
-          weekend escapes to comprehensive highland tours.
-        </p>
-      </div>
+    <>
+      <section className="road" id="tours" aria-labelledby="tours-h" ref={root}>
+        <Ridge color="var(--green-deep)" top />
+        <div className="road-stage">
+          <div className="road-title">
+            <h2 id="tours-h"><span>Featured</span> <span>Expeditions</span></h2>
+            <p>Curated itineraries designed to showcase alpine beauty. From swift weekend escapes to comprehensive highland tours.</p>
+          </div>
 
-      <div className="exp-grid">
-        {expeditionsData.slice(0, 6).map((exp, i) => (
-          <ExpCard key={exp.id} exp={exp} index={i} />
-        ))}
-      </div>
+          <ul className="scenes">
+            {stops.map((tour, i) => (
+              <li key={tour.slug} className="scene">
+                <div className="scene-in">
+                  <picture>
+                    <source media="(max-width: 700px)" srcSet={tour.photo.small} />
+                    <img className={`scene-photo ${tour.cover ? "" : "is-tall"}`} src={tour.cover || tour.photo.large} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                  <div className="wrap scene-text">
+                    <p className="scene-place"><Icon name="pin" /> {tour.location}</p>
+                    <h3>{tour.name}</h3>
+                    <p className="scene-days"><b>{tour.days}</b> Days <DiscountBadge className="off-badge" /></p>
+                    <p className="scene-date">{tour.departure}</p>
+                    <div className="scene-book">
+                      <span>Solo <Price amount={tour.price} /></span>
+                      <span>Couple <Price amount={couplePrice(tour)} /></span>
+                      <Link
+                        to={`/tour/${tour.slug}`}
+                        className="btn btn-gold"
+                        aria-label={`Book Now: ${tour.name}`}
+                        onFocus={(e) => { if (e.target.matches(":focus-visible")) goTo(i); }}
+                      >
+                        Book Now <Icon name="arrow" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-      {/* View All Button Section */}
-      <div
-        ref={btnRef}
-        className={`view-all-wrap ${btnShown ? "is-visible" : ""}`}
-      >
-        <Link to="/ourTour" className="btn-view-all">
-          View All Expeditions <span className="arrow">&rarr;</span>
-        </Link>
+          <nav className={`route ${now >= 0 ? "is-on" : ""}`} aria-label="Go to a tour">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={roadLine} /></svg>
+            <svg className="road-gold" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={roadLine} /></svg>
+            {stops.map((tour, i) => (
+              <button
+                key={tour.slug}
+                type="button"
+                className={`${i <= now ? "is-done" : ""} ${i === now ? "is-now" : ""}`}
+                style={{ left: `${stopX(i)}%`, top: `${heights[i]}%` }}
+                aria-current={i === now ? "step" : undefined}
+                onClick={() => goTo(i)}
+              >
+                <span>{tour.name}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <div className="road-end">
+        <Link to="/OurTour" className="btn btn-gold" data-show>View All Expeditions <Icon name="arrow" /></Link>
+        <Ridge />
       </div>
-    </section>
+    </>
   );
 }

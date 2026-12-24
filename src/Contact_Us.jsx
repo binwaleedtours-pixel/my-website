@@ -1,203 +1,92 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { contact, whatsappUrl } from "./config/contact";
+import { Icon, Page, PageBanner, WhatsAppIcon } from "./shared";
 import "./Contact.css";
 
+const destinations = [
+  "Hunza Valley", "Skardu Valley", "Fairy Meadows", "Swat Valley", "Naran Valley",
+  "Kashmir", "Kumrat Jhazbanda", "Astor Minimerg", "Custom Private Tour",
+];
+
 function Contact_Us() {
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    destination: "",
-    message: "",
-  });
+  const [form, setForm] = useState({ name: "", phone: "", destination: "", message: "" });
+  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-
-    // encodeURIComponent: &, #, ? jaise characters se link kharab nahi hoga
     const text = [
       "Hello Bin Waleed Tours!",
       "",
-      `*Name:* ${formData.name}`,
-      `*Phone:* ${formData.phone}`,
-      `*Destination:* ${formData.destination}`,
-      `*Message:* ${formData.message}`,
+      `*Name:* ${form.name}`,
+      `*Phone:* ${form.phone}`,
+      `*Destination:* ${form.destination}`,
+      `*Message:* ${form.message}`,
     ].join("\n");
-
-    window.open(
-      `https://wa.me/923028908761?text=${encodeURIComponent(text)}`,
-      "_blank"
-    );
+    window.open(whatsappUrl(text), "_blank", "noopener");
   };
 
   return (
-    <div className="contact-page-wrapper">
-      {/* ---------- Top Page Hero Banner ---------- */}
-      <div className="page-banner">
-        <div className="banner-overlay"></div>
-        <div className="banner-content">
-          <h1>Contact Us</h1>
-          <div className="breadcrumbs">
-            <Link to="/">Home</Link>
-            <span>/</span>
-            <span className="current">Contact Us</span>
-          </div>
-        </div>
-      </div>
+    <Page>
+      <PageBanner title="Contact Us" photo="river" position="50% 70%" />
 
-      {/* ---------- Main Contact Section ---------- */}
-      <section className="contact-section" id="contact">
-        <div className="section-headings">
-          <h2>Get In Touch With Us</h2>
-          <p>
-            Have questions about our upcoming tours or want a customized plan?
-            Reach out to our trip advisors.
-          </p>
-        </div>
+      <section className="contact" id="contact" aria-labelledby="contact-h">
+        <div className="wrap contact-grid">
+          <div>
+            <h2 id="contact-h" data-show>Get In Touch With Us</h2>
+            <p className="contact-lead" data-show>Have questions about our upcoming tours or want a customized plan? Reach out to our trip advisors.</p>
 
-        <div className="contact-container">
-          {/* Left Side: Contact Info */}
-          <div className="contact-info">
-            <h3>Contact Information</h3>
-            <p>Plan your next adventure with Bin Waleed Tours today.</p>
+            <h3 data-show>Contact Information</h3>
+            <p data-show>Plan your next adventure with Bin Waleed Tours today.</p>
+            <ul className="contact-list">
+              <li data-show><Icon name="pin" /><div><b>Office Location</b><p>{contact.address}</p><p>{contact.address2}</p></div></li>
+              <li data-show><Icon name="phone" /><div><b>Phone / WhatsApp</b>{contact.phones.map((p) => <p key={p}><a href={`tel:${p}`}>{p}</a></p>)}</div></li>
+              <li data-show><Icon name="mail" /><div><b>Email Address</b><p><a href={`mailto:${contact.email}`}>{contact.email}</a></p></div></li>
+              <li data-show><Icon name="clock" /><div><b>Working Hours</b><p>Mon - Sat: 10:00 AM - 8:00 PM</p></div></li>
+            </ul>
 
-            <div className="info-list">
-              <div className="info-item">
-                <span className="icon">📍</span>
-                <div>
-                  <h5>Office Location</h5>
-                  <p>26 F/F, Quaid Commercial, Near Eiffel Tower, Bahria Town Lahore</p>
-                  <p>37AC E-Block Muhafiz Town, Lahore</p>
-                </div>
-              </div>
-
-              <div className="info-item">
-                <span className="icon">📞</span>
-                <div>
-                  <h5>Phone / WhatsApp</h5>
-                  <p>+923028908761</p>
-                  <p>+923157764146</p>
-                </div>
-              </div>
-
-              <div className="info-item">
-                <span className="icon">✉️</span>
-                <div>
-                  <h5>Email Address</h5>
-                  <p>binwaleedtours@gmail.com</p>
-                </div>
-              </div>
-
-              <div className="info-item">
-                <span className="icon">🕒</span>
-                <div>
-                  <h5>Working Hours</h5>
-                  <p>Mon - Sat: 10:00 AM - 8:00 PM</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div className="social-links-wrap">
-              <h5>Follow Our Journeys</h5>
-              <div className="social-icons">
-                <a href="https://www.facebook.com/binwaleedtours" target="_blank" rel="noreferrer" aria-label="Facebook">
-                  <span>FB</span>
-                </a>
-                <a href="https://www.instagram.com/binwaleedtours/" target="_blank" rel="noreferrer" aria-label="Instagram">
-                  <span>IG</span>
-                </a>
-                <a href="https://www.tiktok.com/@binwaleedtours" target="_blank" rel="noreferrer" aria-label="TikTok">
-                  <span>TT</span>
-                </a>
-              </div>
-            </div>
+            <h3 data-show>Follow Our Journeys</h3>
+            <p className="contact-social" data-show>
+              <a href={contact.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a href={contact.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
+            </p>
           </div>
 
-          {/* Right Side: Inquiry Form */}
-          <div className="contact-form-wrap">
-            <form onSubmit={handleSubmit} className="contact-form">
-              <div className="form-group">
-                <label>Full Name</label>
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Enter your name"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Phone / WhatsApp Number</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="03xx xxxxxxx"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Interested Destination</label>
-                <select
-                  name="destination"
-                  value={formData.destination}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select Destination</option>
-                  <option value="Hunza Valley">Hunza Valley</option>
-                  <option value="Skardu Valley">Skardu Valley</option>
-                  <option value="Fairy Meadows">Fairy Meadows</option>
-                  <option value="Swat Valley">Swat Valley</option>
-                  <option value="Naran Valley">Naran Valley</option>
-                  <option value="Khasmir">Khasmir</option>
-                  <option value="Kumrat Jhazbanda">Kumrat Jhazbanda</option>
-                  <option value="Astor Minimerg">Astor Minimerg</option>
-                  <option value="Custom Tour">Custom Private Tour</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Your Message</label>
-                <textarea
-                  name="message"
-                  rows="4"
-                  placeholder="Tell us about total travelers or trip dates..."
-                  value={formData.message}
-                  onChange={handleChange}
-                ></textarea>
-              </div>
-
-              <button type="submit" className="btn-send">
-                Send Inquiry on WhatsApp ↗
-              </button>
-            </form>
-          </div>
+          <form className="pass contact-form" onSubmit={submit} data-show>
+            <label className="field">
+              <span>Full Name</span>
+              <input type="text" name="name" autoComplete="name" placeholder="Enter your name" required value={form.name} onChange={change} />
+            </label>
+            <label className="field">
+              <span>Phone / WhatsApp Number</span>
+              <input type="tel" name="phone" autoComplete="tel" placeholder="03xx xxxxxxx" required value={form.phone} onChange={change} />
+            </label>
+            <label className="field">
+              <span>Interested Destination</span>
+              <select name="destination" required value={form.destination} onChange={change}>
+                <option value="">Select Destination</option>
+                {destinations.map((d) => <option key={d}>{d}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              <span>Your Message</span>
+              <textarea name="message" rows="5" placeholder="Tell us about total travelers or trip dates..." value={form.message} onChange={change} />
+            </label>
+            <button type="submit" className="btn btn-wa"><WhatsAppIcon /> Send Inquiry on WhatsApp</button>
+          </form>
         </div>
 
-        {/* Google Map */}
-        <div className="map-container">
+        <div className="wrap contact-map" data-show>
           <iframe
             title="Bin Waleed Tours Location"
             src="https://www.google.com/maps?q=26+F%2FF,+Quaid+Commercial,+Near+Eiffel+Tower,+Bahria+Town,+Lahore&output=embed&z=15"
-            width="100%"
-            height="400"
-            style={{ border: 0 }}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-          ></iframe>
+          />
         </div>
       </section>
-    </div>
+    </Page>
   );
 }
 
