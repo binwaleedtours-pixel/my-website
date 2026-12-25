@@ -31,13 +31,13 @@ function Badge() {
       <defs><path id="badge-circle" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0" /></defs>
       <circle cx="100" cy="100" r="98" className="badge-disc" />
       <circle cx="100" cy="100" r="92" className="badge-line" />
+      <circle cx="100" cy="100" r="60" fill="#fff" />
       <circle cx="100" cy="100" r="60" className="badge-line" />
       <g className="badge-text"><text><textPath href="#badge-circle" textLength="468">EXPLORE THE NORTH ✦ LIKE NEVER BEFORE ✦ </textPath></text></g>
-      <path className="badge-peak" d="M62 124 88 80l14 24 9-14 27 34ZM80 94l8 6 8-6" />
+      <image href="/Fav-icon-binwaleedBg.png" x="58" y="58" width="84" height="84" />
     </svg>
   );
 }
-
 function Hero() {
   const [current, setCurrent] = useState(0);
   const [loadAll, setLoadAll] = useState(false);
